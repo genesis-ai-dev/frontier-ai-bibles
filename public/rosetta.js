@@ -176,6 +176,15 @@ function renderHeaderAndKpis(summary) {
   $("#hdr-2033-countdown").textContent = `ETEN 2033 (${fmtNum(daysLeft)}d left)`;
   $("#pulse-updated-stamp").textContent = `Updated ${fmtDate(summary.updated_at)}`;
 
+  $("#hero-hours").textContent = summary.avg_hours_per_bible ?? "—";
+  $("#hero-meta").innerHTML = [
+    [fmtNum(summary.total_verses_drafted), "AI verses drafted"],
+    [`${summary.green_pct_weighted}%`, "verified green"],
+    [fmtNum(daysLeft), "days to 2033"],
+  ]
+    .map(([v, k]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+    .join("");
+
   const kpis = [
     {
       label: "Languages in Progress",
@@ -222,6 +231,26 @@ function renderHeaderAndKpis(summary) {
     .join("");
 }
 
+function renderHeroRegister(languages, summary) {
+  $("#hero-register-caption").textContent =
+    `Portfolio register · ${languages.length} languages · ${fmtPop(summary.total_speakers)} speakers`;
+  $("#hero-register").innerHTML = languages
+    .map((l) => {
+      const total = Number(l.verses_human_spine || 0) + Number(l.verses_ai_drafted || 0);
+      const pct = Math.min(100, Math.round((total / Number(l.verses_total_target || 31102)) * 100));
+      const status = l.status === "queued" ? "queued" : l.status === "aquilla_live" ? "live" : "active";
+      return `
+        <button type="button" class="register-cell" data-iso="${esc(l.iso3)}" data-open-cabinet="1" data-status="${status}"
+          aria-label="${esc(l.name)}: ${esc(l.status.replaceAll("_", " "))}, ${pct}% of the Bible in hand. Open dossier.">
+          <span class="register-cell__iso">${esc(l.iso3)}</span>
+          <span class="register-cell__name">${esc(l.name)}</span>
+          <span class="register-cell__pop">${fmtPop(l.population)} · ${pct}%</span>
+          <span class="register-cell__bar" aria-hidden="true"><span style="width:${pct}%"></span></span>
+        </button>`;
+    })
+    .join("");
+}
+
 function renderVelocityChart(points) {
   const stage = $("#velocity-chart-stage");
   if (!points || points.length === 0) {
@@ -239,8 +268,8 @@ function renderVelocityChart(points) {
   const unit = mode === "verses" ? "verses" : mode === "rate" ? "v/hr" : "hrs/Bible";
 
   const w = 880;
-  const h = 230;
-  const padL = 64;
+  const h = 300;
+  const padL = 56;
   const padR = 24;
   const padT = 22;
   const padB = 38;
@@ -263,17 +292,18 @@ function renderVelocityChart(points) {
   const gridTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => {
     const y = padT + plotH * (1 - t);
     const v = Math.round(minV + (maxV - minV) * t);
-    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 4" />
+    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" />
             <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">${fmtNum(v)}</text>`;
   });
 
+  const dayOf = (p) => new Date(p.recorded_at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const dots = coords
     .map(
       (c, i) => `
       <g class="chart-node" data-idx="${i}" tabindex="0" role="button" aria-label="${esc(c.p.label || c.p.recorded_at)}: ${fmtNum(c.p[field])} ${unit}">
         <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="10" fill="transparent" />
-        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" />
-        <text x="${c.x.toFixed(1)}" y="${h - 14}" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">${esc(new Date(c.p.recorded_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }))}</text>
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" class="chart-dot" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+        <text x="${c.x.toFixed(1)}" y="${h - 14}" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">${i > 0 && dayOf(coords[i - 1].p) === dayOf(c.p) ? "" : esc(dayOf(c.p))}</text>
       </g>`,
     )
     .join("");
@@ -282,13 +312,13 @@ function renderVelocityChart(points) {
     <svg class="velocity-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Velocity chart showing ${esc(unit)} over time">
       <defs>
         <linearGradient id="velArea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.24" />
-          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.01" />
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
         </linearGradient>
       </defs>
       ${gridTicks.join("")}
       <path d="${areaPath}" fill="url(#velArea)" />
-      <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      <path class="chart-line" pathLength="1" d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
       ${dots}
     </svg>
     <div class="chart-tooltip" id="velocity-tooltip">
@@ -505,7 +535,7 @@ function renderFolderDesk(dossier) {
           <span class="badge badge--muted">OPSEC: ${esc(l.opsec_tier)}</span>
           <span class="badge badge--muted">AAG: ${esc(l.aag_required || "Full Bible")}</span>
         </div>
-        <h3 class="sheet-title">${esc(l.name)} (<code>${esc(l.iso3)}</code> · ${esc(l.glottocode || "no glottocode")})</h3>
+        <h3 class="sheet-title">${esc(l.name)} <span class="sheet-title__ids">${esc(l.iso3)} · ${esc(l.glottocode || "no glottocode")}</span></h3>
         <p class="panel-card__sub">
           ${esc(l.primary_country)} · ${esc(l.region)} · ${esc(l.family)} · <strong>${fmtNum(l.population)} speakers</strong> · Pivots: <code>${esc(pivots.join(", ") || "pending")}</code>
         </p>
@@ -862,6 +892,7 @@ async function loadAllData() {
   state.r2Objects = r2Data.objects || [];
 
   renderHeaderAndKpis(ov.summary);
+  renderHeroRegister(ov.languages || [], ov.summary);
   renderVelocityChart(ov.velocity || []);
   renderTraceFeed(ov.recent_traces || []);
   renderAgencyList(ov.agents || [], "#pulse-agency-list");
@@ -927,6 +958,7 @@ function bindEvents() {
   document.addEventListener("click", (e) => {
     const folder = e.target.closest("[data-iso]");
     if (folder) {
+      if (folder.dataset.openCabinet) window.rosettaOpenTab("tab-cabinet");
       selectLanguageFolder(folder.dataset.iso);
       return;
     }
