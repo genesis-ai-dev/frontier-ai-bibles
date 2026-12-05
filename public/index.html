@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Project Rosetta — Frontier R&D's open-door observatory for autonomous full-Bible translation toward the 2033 ETEN All-Access Goals, with live velocity, public corpus & living grammars, filing-cabinet language dossiers, and MCP-native trace auditing."
+    />
+    <title>Project Rosetta — Open Observatory · ai.frontierrnd.com</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/rosetta.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#tab-pulse" id="brand-home">
+          <span class="rosetta-crest" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+              <path
+                d="M7 5.5C7 4.67 7.67 4 8.5 4h11.2c.6 0 1.18.24 1.6.66l3.04 3.04c.42.42.66 1 .66 1.6V26.5c0 .83-.67 1.5-1.5 1.5h-15C7.67 28 7 27.33 7 26.5V5.5Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <path d="M11 11h9M11 16h10M11 21h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="24" cy="23" r="3.5" fill="var(--accent)" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Project Rosetta</span>
+            <span class="brand-sub">ai.frontierrnd.com · Open Observatory</span>
+          </span>
+        </a>
+
+        <div class="header-telemetry" aria-label="Mission start and 2033 target">
+          <span class="mission-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="hdr-live-label">Loading live ledger…</span>
+          </span>
+          <span class="mission-meta" id="hdr-start-date">Started Dec 1, 2026</span>
+          <span class="mission-meta" id="hdr-2033-countdown">Target: ETEN 2033</span>
+        </div>
+
+        <nav class="header-actions" aria-label="Site links">
+          <button type="button" class="btn btn-subtle" id="btn-refresh">Refresh</button>
+          <a class="btn btn-subtle" href="/factory-100/">100-NT Proof</a>
+          <a
+            class="btn btn-link"
+            href="https://frontierrnd.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >frontierrnd.com ↗</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container desk-surface">
+      <!-- Mission Ribbon -->
+      <section class="mission-ribbon" aria-label="Project Rosetta overview banner">
+        <div class="mission-ribbon__copy">
+          <p class="eyebrow">Working in public · Garage door open · MCP-native</p>
+          <h1 class="mission-title">
+            Autonomous Full-Bible Translation for Unmet 2033 All-Access Languages
+          </h1>
+          <p class="mission-lede" id="mission-lede">
+            Harvesting every public linguistic trace on Earth, extracting falsifiable grammars,
+            drafting complete 66-book Bibles locally, verifying every verse across 7 zero-reference
+            QA &amp; adversarial CAPTCHA layers, and handing living drafts to local Disciple Making
+            Movements in Aquilla &amp; LangQuest.
+          </p>
+        </div>
+        <div class="mission-ribbon__actions">
+          <button type="button" class="btn btn-primary" id="btn-jump-cabinet">
+            Open Language Filing Cabinet
+          </button>
+          <button type="button" class="btn btn-subtle" id="btn-jump-mcp">
+            Connect via MCP
+          </button>
+        </div>
+      </section>
+
+      <!-- Stacked Traditional Notebooks Navigation -->
+      <section class="notebooks-stack" aria-label="Project Rosetta Field Notebooks">
+        <div
+          class="notebook-tablist"
+          role="tablist"
+          aria-label="Project Rosetta Field Notebooks"
+        >
+          <button
+            type="button"
+            role="tab"
+            id="tab-pulse"
+            class="notebook-tab notebook-tab--crimson"
+            aria-selected="true"
+            tabindex="0"
+          >
+            <span class="notebook-tab__spine" aria-hidden="true"></span>
+            <span class="notebook-tab__num">Notebook I</span>
+            <span class="notebook-tab__title">Live Pulse &amp; Velocity</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-cabinet"
+            class="notebook-tab notebook-tab--ochre"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            <span class="notebook-tab__spine" aria-hidden="true"></span>
+            <span class="notebook-tab__num">Notebook II</span>
+            <span class="notebook-tab__title">Language Filing Cabinet</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-corpus"
+            class="notebook-tab notebook-tab--forest"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            <span class="notebook-tab__spine" aria-hidden="true"></span>
+            <span class="notebook-tab__num">Notebook III</span>
+            <span class="notebook-tab__title">Corpus &amp; Grammars</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-method"
+            class="notebook-tab notebook-tab--indigo"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            <span class="notebook-tab__spine" aria-hidden="true"></span>
+            <span class="notebook-tab__num">Notebook IV</span>
+            <span class="notebook-tab__title">Method: How &amp; Why</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-obs"
+            class="notebook-tab notebook-tab--slate"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            <span class="notebook-tab__spine" aria-hidden="true"></span>
+            <span class="notebook-tab__num">Notebook V</span>
+            <span class="notebook-tab__title">Observability &amp; MCP</span>
+          </button>
+        </div>
+
+        <div class="notebook-panels">
+          <!-- NOTEBOOK I: LIVE PULSE & VELOCITY -->
+          <div
+            role="tabpanel"
+            id="panel-pulse"
+            aria-labelledby="tab-pulse"
+            tabindex="0"
+          >
+            <div class="notebook-sheet notebook-sheet--crimson">
+              <div class="sheet-head">
+                <div>
+                  <p class="sheet-kicker">Notebook I · Telemetry &amp; Throughput</p>
+                  <h2 class="sheet-title">Live Pulse, Bible Velocity &amp; Team Agency</h2>
+                </div>
+                <div class="sheet-stamp" id="pulse-updated-stamp">Syncing…</div>
+              </div>
+
+              <div class="kpi-grid" id="pulse-kpis" aria-label="Live summary metrics"></div>
+
+              <div class="panel-card velocity-card">
+                <div class="panel-card__head">
+                  <div>
+                    <h3 class="panel-card__title">Verses Over Time &amp; Time-to-Bible Velocity</h3>
+                    <p class="panel-card__sub">
+                      Real measured checkpoints from Dec 1, 2026 launch through the 66-book Makhuwa-Meetto pilot, 7-layer QA repair, and Aquilla BSB virtual-source sync.
+                    </p>
+                  </div>
+                  <div class="segmented" role="group" aria-label="Chart metric mode">
+                    <button type="button" class="seg-btn is-active" data-chart-mode="verses">
+                      Cumulative Verses
+                    </button>
+                    <button type="button" class="seg-btn" data-chart-mode="rate">
+                      Verses / Hour
+                    </button>
+                    <button type="button" class="seg-btn" data-chart-mode="hours">
+                      Hours / Full Bible
+                    </button>
+                  </div>
+                </div>
+                <div class="chart-stage" id="velocity-chart-stage">
+                  <div class="loading-box">Loading velocity timeline…</div>
+                </div>
+                <details class="revelation-box">
+                  <summary>Inspect raw checkpoint table &amp; timing breakdown</summary>
+                  <div class="revelation-body" id="velocity-table-wrap"></div>
+                </details>
+              </div>
+
+              <div class="split-2col">
+                <div class="panel-card">
+                  <div class="panel-card__head">
+                    <div>
+                      <h3 class="panel-card__title">Recent Auditable Runs (Who Triggered What)</h3>
+                      <p class="panel-card__sub">
+                        Every milestone is logged to SQLite + immutable R2 JSON envelopes with human sponsor and autonomous agent identity.
+                      </p>
+                    </div>
+                    <button type="button" class="btn btn-subtle btn-sm" id="btn-all-traces">
+                      All Traces →
+                    </button>
+                  </div>
+                  <div class="trace-feed" id="pulse-trace-feed"></div>
+                </div>
+
+                <div class="panel-card">
+                  <div class="panel-card__head">
+                    <div>
+                      <h3 class="panel-card__title">Human Agency &amp; Active Agents</h3>
+                      <p class="panel-card__sub">
+                        Teammates connect over MCP; each agent's work is attributed to its human sponsor.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="agency-list" id="pulse-agency-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTEBOOK II: LANGUAGE FILING CABINET -->
+          <div
+            role="tabpanel"
+            id="panel-cabinet"
+            aria-labelledby="tab-cabinet"
+            hidden="until-found"
+          >
+            <div class="notebook-sheet notebook-sheet--ochre">
+              <div class="sheet-head">
+                <div>
+                  <p class="sheet-kicker">Notebook II · 10-Language Moonshot Portfolio</p>
+                  <h2 class="sheet-title">Language Filing Cabinet</h2>
+                </div>
+                <div class="cabinet-controls">
+                  <label class="sr-only" for="cabinet-search">Search languages</label>
+                  <input
+                    id="cabinet-search"
+                    type="search"
+                    class="input"
+                    placeholder="Filter by ISO, name, country, family…"
+                  />
+                  <div class="filter-pills" id="cabinet-filters" role="group" aria-label="Filter by tier or status">
+                    <button type="button" class="pill is-active" data-filter="all">All (10)</button>
+                    <button type="button" class="pill" data-filter="active">In Progress</button>
+                    <button type="button" class="pill" data-filter="tier1">Tier 1 · OT Gaps</button>
+                    <button type="button" class="pill" data-filter="tier2">Tier 2 · Portions</button>
+                    <button type="button" class="pill" data-filter="tier3">Tier 3 · Zero-Scripture</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cabinet-layout">
+                <div class="cabinet-drawers" id="cabinet-drawers" aria-label="Filing cabinet drawers">
+                  <div class="loading-box">Opening filing cabinet drawers…</div>
+                </div>
+                <article class="folder-desk" id="folder-desk" aria-live="polite">
+                  <div class="loading-box">Select a language folder to inspect its dossier…</div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTEBOOK III: CORPUS & LIVING GRAMMARS -->
+          <div
+            role="tabpanel"
+            id="panel-corpus"
+            aria-labelledby="tab-corpus"
+            hidden="until-found"
+          >
+            <div class="notebook-sheet notebook-sheet--forest">
+              <div class="sheet-head">
+                <div>
+                  <p class="sheet-kicker">Notebook III · 12-Source World Rosetta Harvester</p>
+                  <h2 class="sheet-title">Public Corpus Resources &amp; Living Grammars</h2>
+                </div>
+                <div class="corpus-controls">
+                  <label class="sr-only" for="corpus-lang-filter">Filter by language</label>
+                  <select id="corpus-lang-filter" class="select">
+                    <option value="">All languages</option>
+                  </select>
+                  <label class="sr-only" for="corpus-status-filter">Filter by status</label>
+                  <select id="corpus-status-filter" class="select">
+                    <option value="">All statuses</option>
+                    <option value="verified">Verified</option>
+                    <option value="quarantined">Quarantined (Contaminated)</option>
+                    <option value="cataloged">Cataloged</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="split-2col split-2col--wide-left">
+                <div class="panel-card">
+                  <div class="panel-card__head">
+                    <div>
+                      <h3 class="panel-card__title">Harvested Public Corpus &amp; Source Registry</h3>
+                      <p class="panel-card__sub">
+                        Open Scripture, sister-language pivots, OPUS slices, UN OHCHR UDHR editions, Wikipedia, Door43 OBS, and BibleBrain audio catalogs.
+                      </p>
+                    </div>
+                  </div>
+                  <div id="corpus-resources-list" class="resource-list"></div>
+                </div>
+
+                <div class="panel-card">
+                  <div class="panel-card__head">
+                    <div>
+                      <h3 class="panel-card__title">Researcher &amp; Agent Field Notes</h3>
+                      <p class="panel-card__sub">
+                        Contamination catches, dialect diagnostics, and corpus discoveries.
+                      </p>
+                    </div>
+                  </div>
+                  <div id="corpus-notes-list" class="notes-list"></div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-card__head">
+                  <div>
+                    <h3 class="panel-card__title">Living Grammars &amp; Proper-Noun Onomasticon</h3>
+                    <p class="panel-card__sub">
+                      Versioned dossiers published to R2 and continuously updated as falsifiable morphological &amp; orthographic rules are verified.
+                    </p>
+                  </div>
+                </div>
+                <div id="grammars-list" class="grammars-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTEBOOK IV: METHOD — HOW, WHAT & WHY -->
+          <div
+            role="tabpanel"
+            id="panel-method"
+            aria-labelledby="tab-method"
+            hidden="until-found"
+          >
+            <div class="notebook-sheet notebook-sheet--indigo">
+              <div class="sheet-head">
+                <div>
+                  <p class="sheet-kicker">Notebook IV · Strategy, Science &amp; Guardrails</p>
+                  <h2 class="sheet-title">How Project Rosetta Works (And / But / Therefore)</h2>
+                </div>
+                <button type="button" class="btn btn-subtle btn-sm" id="btn-toggle-method-details" aria-expanded="false">
+                  Expand All Technical Receipts
+                </button>
+              </div>
+
+              <div class="abt-narrative" id="method-narrative">
+                <div class="abt-card">
+                  <span class="abt-tag">AND</span>
+                  <p>
+                    Global Bible alliances share the <strong>2033 ETEN All-Access Goals</strong>—yet
+                    more than <strong>2,170 languages</strong> remain unmet because traditional full-Bible
+                    translation takes 15+ years and $500k–$1M+ per language.
+                  </p>
+                </div>
+                <div class="abt-card">
+                  <span class="abt-tag abt-tag--warn">BUT</span>
+                  <p>
+                    Frontier LLMs alone don’t know rare languages, scraped web corpora are quietly
+                    poisoned (our first live Banjar harvest caught Minangkabau text masquerading as
+                    Banjar in OPUS), and standard QE models (<code>COMET-QE</code>, <code>LaBSE</code>,
+                    <code>Glot500</code>) collapse to a coin flip on unseen rare languages.
+                  </p>
+                </div>
+                <div class="abt-card">
+                  <span class="abt-tag abt-tag--good">THEREFORE</span>
+                  <p>
+                    <strong>Project Rosetta</strong> harvests every trace on Earth into clean seed packs,
+                    trains tiny <strong>63 MB Dual QLoRAs</strong> conditioned on sister Full Bibles +
+                    <code>AQU-2727</code> retrieval at $0 API cost, audits every verse across
+                    <strong>7 orthogonal zero-reference QA + CAPTCHA layers</strong>, and puts living
+                    drafts into <strong>Aquilla &amp; LangQuest</strong> so local DMM churches can reshape
+                    and own <em>their</em> Bible.
+                  </p>
+                </div>
+              </div>
+
+              <div class="method-stages" id="method-stages">
+                <details class="revelation-box" open>
+                  <summary>Phase 0 · ETEN 2033 All-Access Goal Selection &amp; 3-Tier Portfolio</summary>
+                  <div class="revelation-body">
+                    <p>
+                      Candidate languages are scored across 8 weighted criteria (unmet AAG priority, population leverage,
+                      12-source seed footprint, sister-Bible Normalized Compression Distance, DMM network reachability,
+                      Unicode script readiness, open licensing, and a hard OPSEC safety gate). The portfolio spans
+                      <strong>Tier 1 (4–5 high-impact 500k+ OT gaps)</strong>, <strong>Tier 2 (3–4 portions-only)</strong>,
+                      and <strong>Tier 3 (1–2 zero-scripture MTOB frontier)</strong>—reaching ~47M+ speakers.
+                    </p>
+                  </div>
+                </details>
+
+                <details class="revelation-box">
+                  <summary>Phase 1 · The 12-Source World Rosetta Harvester &amp; Dialect Quarantine</summary>
+                  <div class="revelation-body">
+                    <p>
+                      Distills open eBibles, sister-language 41,899-line Full Bibles (e.g. Swahili for Makhuwa-Meetto,
+                      Indonesian for Banjar), OPUS parallel corpora, Wikipedia, Door43 OBS, UN OHCHR 615-edition UDHR
+                      &amp; government civic docs, OLAC/SIL grammars (extracted into interlinear glossed examples per MTOB),
+                      and BibleBrain/GRN audio. Every slice passes <code>FastNat</code> + character-distribution checks to
+                      quarantine corpus contamination before training.
+                    </p>
+                  </div>
+                </details>
+
+                <details class="revelation-box">
+                  <summary>Phase 2 · Dual 63 MB Local QLoRAs, 4-Stage Curriculum &amp; Proper-Noun Onomasticon</summary>
+                  <div class="revelation-body">
+                    <p>
+                      Instead of translating linearly Gen 1 → Rev 22, drafting proceeds through 4 genre stages
+                      (<strong>Stage A:</strong> DMM Creation-to-Christ Core + Mark/Luke → <strong>Stage B:</strong> Historical
+                      Narrative → <strong>Stage C:</strong> Epistles &amp; Wisdom → <strong>Stage D:</strong> Poetry &amp; Prophets)
+                      with <code>ReST-EM</code> adapter refresh between stages. <code>rosetta_onomasticon.py</code> classifies
+                      proper-noun conventions (Swahili/Bantu, Islamic/Arabic, Semitic, Lusophone, Francophone, Anglicized)
+                      to stop cross-book spelling fission (e.g., <code>Nluku</code> vs <code>Nlhuku</code>).
+                    </p>
+                  </div>
+                </details>
+
+                <details class="revelation-box">
+                  <summary>Phase 3 · 7-Layer Beyond-Consultant QA &amp; Closed-Loop Monotonic Repair (Proven on mgh)</summary>
+                  <div class="revelation-body">
+                    <p>
+                      Zero-reference scoring pairs <code>FastIso v1.2</code> (cross-lingual fidelity), <code>FastNat 1.2</code>
+                      (topic-free naturalness), <strong>Pure Statistical Subword-IBM1 Back-Translation</strong> (zero LLM, never
+                      hallucinates memorized verses), and <strong>Blind Neural Reverse QLoRA BT</strong> (zero verse numbers),
+                      plus OT parallel-passage cross-checks (e.g. <em>2 Sam 22 ↔ Ps 18</em>).
+                    </p>
+                    <div class="table-scroll">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Injected Consultant Defect</th>
+                            <th>FastIso v1.2</th>
+                            <th>FastNat 1.2</th>
+                            <th>Stat-IBM1 BT</th>
+                            <th>Blind Neural BT</th>
+                            <th>7-Layer Fusion</th>
+                            <th>Flagged Rate</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr><td>Clause Omission (50% drop)</td><td>0.793</td><td>0.666</td><td><strong>0.846</strong></td><td>0.593</td><td>0.756</td><td><strong>80.3%</strong></td></tr>
+                          <tr><td>Spurious Graft Addition</td><td><strong>0.758</strong></td><td>0.615</td><td>0.422</td><td>0.547</td><td>0.698</td><td><strong>78.7%</strong></td></tr>
+                          <tr><td>Polarity / Negation Flip</td><td>0.500</td><td>0.500</td><td>0.500</td><td>0.538</td><td><strong>0.699</strong></td><td><strong>83.7%</strong></td></tr>
+                          <tr><td>Foreign Language Leak</td><td>0.658</td><td><strong>0.854</strong></td><td>0.498</td><td>0.500</td><td><strong>0.964</strong></td><td><strong>100.0%</strong></td></tr>
+                          <tr><td>Repetition Cliché Loop</td><td>0.814</td><td><strong>0.926</strong></td><td>0.500</td><td>0.500</td><td><strong>0.988</strong></td><td><strong>100.0%</strong></td></tr>
+                          <tr><td>Wrong-Verse Swap</td><td><strong>0.971</strong></td><td>0.500</td><td>0.898</td><td>0.914</td><td>0.911</td><td><strong>99.3%</strong></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </details>
+
+                <details class="revelation-box">
+                  <summary>Phase 4 · Pre-Owner Proof Path: Falsifiable Grammars, Agent CAPTCHAs &amp; Sealed Golden Path</summary>
+                  <div class="revelation-body">
+                    <p>
+                      We do not confuse <em>linguistic proof</em> with <em>community ownership</em>. While waiting for a local
+                      DMM owner, every draft faces: (1) <strong>Falsifiable executable grammar tests</strong> on held-out human text,
+                      (2) <strong>4-way Blind Adversarial Agent CAPTCHAs</strong> (which rejected <strong>99.75%</strong> of
+                      deliberate 50% omissions in testing), (3) <strong>Honeypot-calibrated Human Micro-CAPTCHAs</strong>, and
+                      (4) a strictly sealed 100-verse professional Golden-Path evaluation vault that never touches training or prompts.
+                    </p>
+                  </div>
+                </details>
+
+                <details class="revelation-box">
+                  <summary>Phase 5 · Community Ownership Flywheel in Aquilla &amp; LangQuest</summary>
+                  <div class="revelation-body">
+                    <p>
+                      All drafts are transparently labeled <strong>Open AI First-Draft Starter Kits (CC BY-SA 4.0)</strong> and synced
+                      to Aquilla onto pure-virtualized Berean Standard Bible (BSB) source cells via MCP, paired with a
+                      30-story <em>Creation-to-Christ</em> DMM Discovery Bible Study pack. When local believers revise ~500–1,000
+                      verses and ratify key terms, a 15-minute LoRA refresh propagates their exact voice across all 30,000+ verses.
+                    </p>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTEBOOK V: OBSERVABILITY, TRACES & MCP -->
+          <div
+            role="tabpanel"
+            id="panel-obs"
+            aria-labelledby="tab-obs"
+            hidden="until-found"
+          >
+            <div class="notebook-sheet notebook-sheet--slate">
+              <div class="sheet-head">
+                <div>
+                  <p class="sheet-kicker">Notebook V · Reproducibility, Audit Logs &amp; Agency</p>
+                  <h2 class="sheet-title">Observability, R2/SQLite Traces &amp; MCP-Native Hub</h2>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-probe-mcp">
+                  Test Live MCP (tools/list)
+                </button>
+              </div>
+
+              <!-- Live MCP Connection & Team Onboarding -->
+              <div class="panel-card mcp-card">
+                <div class="panel-card__head">
+                  <div>
+                    <h3 class="panel-card__title">Connect Your Team &amp; Autonomous Agents via MCP</h3>
+                    <p class="panel-card__sub">
+                      Public read tools work with zero auth. Team write tools require a personal bearer token
+                      (<code>rst_...</code>) that binds your human identity so every trace, note, and grammar shows who triggered the work.
+                    </p>
+                  </div>
+                  <code class="endpoint-badge">https://ai.frontierrnd.com/mcp</code>
+                </div>
+                <div class="mcp-grid">
+                  <div class="mcp-snippet-box">
+                    <div class="mcp-snippet-title">1. Antigravity Plugin (<code>project-rosetta</code>)</div>
+                    <pre class="code-block"><code>{
+  "mcpServers": {
+    "project-rosetta-hub": {
+      "serverUrl": "https://ai.frontierrnd.com/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;YOUR_TEAM_RST_TOKEN&gt;",
+        "X-Rosetta-Agent": "antigravity-neon",
+        "X-Rosetta-Harness": "antigravity"
+      }
+    }
+  }
+}</code></pre>
+                  </div>
+                  <div class="mcp-snippet-box">
+                    <div class="mcp-snippet-title">2. Mint Teammate Token &amp; Log Traces (CLI)</div>
+                    <pre class="code-block"><code># Admin mints a token bound to a teammate's name &amp; agent
+python3 scripts/rosetta_cli.py mint-token \
+  --human "Teammate Name" --role "Linguist" --agent "claude-field"
+
+# Teammate calls any MCP tool or logs a trace
+python3 scripts/rosetta_cli.py mcp-call rosetta_log_trace \
+  '{"iso3":"kde","stage":"harvest","action":"udhr_scan","summary":"Verified Makonde UDHR"}'</code></pre>
+                  </div>
+                </div>
+                <div id="mcp-probe-result" class="mcp-probe-result" hidden></div>
+              </div>
+
+              <!-- Human Agency + Agent Roster -->
+              <div class="panel-card">
+                <div class="panel-card__head">
+                  <div>
+                    <h3 class="panel-card__title">Team Agency &amp; Registered Agent Roster</h3>
+                    <p class="panel-card__sub">Who is triggering autonomous work, which harness/model they run, and how many auditable verses/traces they have logged.</p>
+                  </div>
+                </div>
+                <div id="obs-agents-grid" class="agents-grid"></div>
+              </div>
+
+              <!-- Full Trace Audit Table -->
+              <div class="panel-card">
+                <div class="panel-card__head">
+                  <div>
+                    <h3 class="panel-card__title">Immutable Execution Trace Ledger (SQLite + R2)</h3>
+                    <p class="panel-card__sub">Click any trace to open its full R2 JSON envelope and SHA-256 checksum.</p>
+                  </div>
+                  <div class="trace-filters">
+                    <select id="obs-trace-iso" class="select">
+                      <option value="">All languages</option>
+                    </select>
+                    <select id="obs-trace-human" class="select">
+                      <option value="">All humans</option>
+                    </select>
+                    <select id="obs-trace-stage" class="select">
+                      <option value="">All stages</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="obs-traces-table" class="table-scroll"></div>
+              </div>
+
+              <!-- R2 Object Browser -->
+              <div class="panel-card">
+                <div class="panel-card__head">
+                  <div>
+                    <h3 class="panel-card__title">Raw R2 Archive (<code>frontier-ai-bibles / rosetta/</code>)</h3>
+                    <p class="panel-card__sub">Direct public access to raw logs, grammars, seed manifests, QA proofs, and trace envelopes.</p>
+                  </div>
+                </div>
+                <div id="obs-r2-list" class="r2-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Native Modal Dialog for Inspecting Raw Traces & R2 Artifacts -->
+    <dialog id="rosetta-dialog" class="rosetta-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-head">
+          <div>
+            <div class="dialog-eyebrow" id="dialog-eyebrow">Audit Artifact</div>
+            <h2 class="dialog-title" id="dialog-title">Trace Envelope</h2>
+          </div>
+          <form method="dialog">
+            <button type="submit" class="btn btn-subtle" autofocus>Close</button>
+          </form>
+        </div>
+        <div class="dialog-meta" id="dialog-meta"></div>
+        <pre class="dialog-pre" id="dialog-body"></pre>
+      </div>
+    </dialog>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Project Rosetta · Frontier R&amp;D · Open AI Bible Observatory</span>
+        <span>SQLite Durable Object + R2 + MCP · <a href="/factory-100/">100-NT Proof</a></span>
+      </div>
+    </footer>
+
+    <script type="module" src="/rosetta.js"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+// Frontier AI Bibles + Project Rosetta Worker — serves ai.frontierrnd.com (static UI + R2 + SQLite DO + MCP).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "frontier-ai-bibles",
+  "account_id": "6a80496d1e59948a9cbaa3c643ba81d7",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-30",
+  "routes": [
+    { "pattern": "ai.frontierrnd.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/*"]
+  },
+  "r2_buckets": [
+    {
+      "binding": "DATA_BUCKET",
+      "bucket_name": "frontier-ai-bibles"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROSETTA_LEDGER",
+        "class_name": "RosettaLedgerDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RosettaLedgerDO"]
+    }
+  ]
+}

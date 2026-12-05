@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Inspect 100 AI-translated English New Testaments, stylometric & anomaly stats, side-by-side comparisons, and live translation runs from Frontier R&D."
+    />
+    <title>AI Bible Factory — Frontier R&amp;D</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/factory-100/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#catalog" id="brand-home">
+          <img
+            src="/favicon.svg"
+            alt=""
+            width="24"
+            height="24"
+            class="brand-icon"
+          />
+          <span class="brand-text">
+            <span class="brand-name">ai.frontierrnd.com</span>
+            <span class="brand-sub">AI Bible Factory</span>
+          </span>
+        </a>
+        <div class="header-actions">
+          <a class="btn btn-subtle" href="/">← Project Rosetta</a>
+          <a class="btn btn-subtle" href="#consensus-atlas-section" id="btn-jump-atlas">Consensus Atlas</a>
+          <span class="updated-stamp" id="updated-stamp" title="Last manifest update"></span>
+          <button type="button" class="btn btn-subtle" id="btn-refresh">Refresh</button>
+          <a class="btn btn-link" href="https://frontierrnd.com" target="_blank" rel="noopener noreferrer">frontierrnd.com ↗</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- CATALOG VIEW -->
+      <section id="view-catalog" aria-label="Generated Bibles catalog">
+        <div class="hero-clock-card" id="factory-clock-card">
+          <div class="hero-clock-col">
+            <div class="hero-clock-main">
+              <div class="hero-clock-eyebrow">
+                <span>Elapsed time · 100 AI New Testaments</span>
+                <span class="clock-pill" id="clock-status-pill" hidden></span>
+              </div>
+              <time
+                id="factory-clock-display"
+                class="hero-clock-digits"
+                datetime="PT0S"
+              >00:00:00</time>
+              <p class="hero-clock-caption" id="clock-caption">
+                Wall-clock time to translate 100 distinct English New Testaments — mostly using free local open-weight models on 2× RTX 4090s (with frontier orchestration &amp; 15 frontier editions).
+              </p>
+            </div>
+            <dl class="hero-clock-stats" id="clock-stats"></dl>
+          </div>
+
+          <div class="hero-video-col">
+            <figure class="hero-video-frame">
+              <!-- Above-the-fold hero video: omit loading="lazy" so poster & initial frames load eagerly;
+                   explicit integer width/height prevent CLS; prefers-reduced-motion pauses autoplay in JS. -->
+              <video
+                id="hero-video"
+                class="hero-video"
+                autoplay
+                loop
+                muted
+                playsinline
+                width="1280"
+                height="720"
+                poster="/api/media/secret_sauce_poster.webp"
+                preload="metadata"
+                aria-label="The Secret Sauce — how we translated 100 indistinguishable, unique New Testaments"
+              >
+                <source src="/api/media/secret_sauce.mp4" type="video/mp4" />
+              </video>
+              <div class="hero-video-chrome">
+                <div class="hero-video-progress" aria-hidden="true">
+                  <div class="hero-video-progress-fill" id="hero-video-progress-fill"></div>
+                </div>
+                <div class="hero-video-bar">
+                  <span class="hero-video-title">The Secret Sauce · 1:12</span>
+                  <div class="hero-video-actions">
+                    <button type="button" class="hv-btn" id="hv-btn-play" aria-label="Pause video">Pause</button>
+                    <button type="button" class="hv-btn hv-btn--sound" id="hv-btn-mute" aria-label="Unmute documentary score">Unmute</button>
+                    <button type="button" class="hv-btn" id="hv-btn-restart" aria-label="Restart from beginning">↺</button>
+                    <button type="button" class="hv-btn" id="hv-btn-full" aria-label="Watch fullscreen">⛶</button>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Conditional live activity dashboard: ONLY shown when translators are actively running -->
+        <section
+          id="live-section"
+          class="live-section"
+          aria-label="Live translation activity"
+          hidden
+        >
+          <div class="live-header">
+            <div class="live-title-wrap">
+              <span class="live-dot" aria-hidden="true"></span>
+              <h2 class="live-title">Translating now</h2>
+              <span class="live-summary" id="live-summary"></span>
+            </div>
+            <div class="live-meta" id="live-meta"></div>
+          </div>
+          <div class="live-grid" id="live-grid"></div>
+        </section>
+
+        <div class="kpi-strip" id="kpi-strip" aria-label="Factory summary metrics"></div>
+
+        <!-- MBR CONSENSUS ATLAS (27 BOOKS OF THE NEW TESTAMENT) -->
+        <section
+          id="consensus-atlas-section"
+          class="atlas-section"
+          aria-labelledby="atlas-heading"
+        >
+          <div class="atlas-header">
+            <div class="atlas-title-group">
+              <div class="atlas-eyebrow">Minimum Bayes Risk Consensus · 27 Books</div>
+              <h2 id="atlas-heading" class="atlas-title">Typographic Consensus Atlas</h2>
+              <p class="atlas-subtitle" id="atlas-subtitle">
+                Select a translation tradition to inspect how strongly its editions converge across every book of the New Testament. Click any book to open its typographic consensus heatmap.
+              </p>
+            </div>
+            <div class="atlas-legend" aria-label="Consensus stability color legend">
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--cool3" aria-hidden="true"></span>
+                <span>Stable wording</span>
+              </span>
+              <span class="legend-arrow" aria-hidden="true">→</span>
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--cool0" aria-hidden="true"></span>
+                <span>Unstable / divergent</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="atlas-type-bar">
+            <div class="atlas-type-tabs" id="atlas-type-tabs" role="tablist" aria-label="Bible translation type"></div>
+            <div class="atlas-type-meta" id="atlas-type-meta"></div>
+          </div>
+
+          <div class="atlas-books-grid" id="atlas-books-grid" aria-label="New Testament books">
+            <div class="loading-cell">Loading MBR Consensus Atlas…</div>
+          </div>
+        </section>
+
+        <div class="toolbar" role="search" aria-label="Filter Bibles">
+          <label class="field field-search">
+            <span class="sr-only">Search Bibles</span>
+            <input
+              type="search"
+              id="filter-search"
+              placeholder="Search ID, engine, style, lexicon..."
+              autocomplete="off"
+            />
+          </label>
+          <label class="field">
+            <span class="field-label">Strategy</span>
+            <select id="filter-strategy">
+              <option value="all">All strategies</option>
+              <option value="frontier_agent">Frontier</option>
+              <option value="local_anomaly">Local</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Stratum</span>
+            <select id="filter-stratum">
+              <option value="all">All strata</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Show</span>
+            <select id="filter-status">
+              <option value="completed">Completed only</option>
+              <option value="all">All 100 planned</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="table-sort-status" class="sr-only" role="status"></p>
+
+        <div
+          tabindex="0"
+          role="region"
+          aria-labelledby="bibles-table-caption"
+          class="table-wrapper"
+        >
+          <table id="bibles-table" class="bibles-table">
+            <caption id="bibles-table-caption" class="table-caption">
+              Generated AI New Testaments — click a Bible to read and compare verses
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="text" aria-sort="ascending">
+                  <button type="button" commandfor="bibles-table" command="--sort">
+                    Bible <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="text">
+                  <button type="button" commandfor="bibles-table" command="--sort">
+                    Engine <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="text">
+                  <button type="button" commandfor="bibles-table" command="--sort">
+                    Style &amp; Voice <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="bibles-table" command="--sort">
+                    Verses <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="bibles-table" command="--sort">
+                    Words/v <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="bibles-table" command="--sort">
+                    Nearest Real <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="bibles-table" command="--sort">
+                    Fidelity / Repair <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="bibles-table" command="--sort">
+                    Speed <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="col-action">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="bibles-tbody">
+              <tr>
+                <td colspan="9" class="loading-cell">Loading Bibles…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BIBLE INSPECTOR VIEW -->
+      <section id="view-inspector" aria-label="Bible inspector" hidden>
+        <div class="inspector-topbar">
+          <button type="button" class="btn btn-subtle" id="btn-back">← All Bibles</button>
+          <div class="inspector-pickers">
+            <label class="field">
+              <span class="field-label">Bible</span>
+              <select id="select-bible"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">Compare</span>
+              <select id="select-compare"></select>
+            </label>
+            <a class="btn btn-subtle" id="btn-download" download>Download .txt</a>
+          </div>
+        </div>
+
+        <div class="inspector-card" id="inspector-meta"></div>
+
+        <details class="dna-details" id="dna-details">
+          <summary>Full DNA card, stylometry vs. real Bibles &amp; lexicon</summary>
+          <div class="dna-body" id="dna-body"></div>
+        </details>
+
+        <div class="reader-controls">
+          <div class="nav-group">
+            <label class="field">
+              <span class="field-label">Book</span>
+              <select id="select-book"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">Ch</span>
+              <select id="select-chapter"></select>
+            </label>
+            <button type="button" class="btn btn-subtle" id="btn-prev-ch" aria-label="Previous chapter">←</button>
+            <button type="button" class="btn btn-subtle" id="btn-next-ch" aria-label="Next chapter">→</button>
+          </div>
+          <label class="field field-search reader-search">
+            <span class="sr-only">Search verses in this Bible</span>
+            <input
+              type="search"
+              id="reader-search"
+              placeholder="Search all 7,957 verses (e.g. grace, shepherd, logos)..."
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        <div class="sample-chips" id="sample-chips" aria-label="Quick passage jumps">
+          <span class="chips-label">Jump:</span>
+          <button type="button" class="chip" data-book="MAT" data-ch="5">Matt 5</button>
+          <button type="button" class="chip" data-book="LUK" data-ch="2">Luke 2</button>
+          <button type="button" class="chip" data-book="JHN" data-ch="1">John 1</button>
+          <button type="button" class="chip" data-book="ACT" data-ch="9">Acts 9</button>
+          <button type="button" class="chip" data-book="ROM" data-ch="8">Rom 8</button>
+          <button type="button" class="chip" data-book="1CO" data-ch="13">1 Cor 13</button>
+          <button type="button" class="chip" data-book="HEB" data-ch="11">Heb 11</button>
+          <button type="button" class="chip" data-book="REV" data-ch="21">Rev 21</button>
+        </div>
+
+        <div class="reader-pane" id="reader-pane">
+          <div class="loading-cell">Select a Bible to read…</div>
+        </div>
+      </section>
+
+      <!-- MBR CONSENSUS HEATMAP READER VIEW -->
+      <section id="view-consensus" aria-label="MBR Consensus heatmap reader" hidden>
+        <div class="inspector-topbar">
+          <button type="button" class="btn btn-subtle" id="btn-consensus-back">← Dashboard</button>
+          <div class="inspector-pickers">
+            <label class="field">
+              <span class="field-label">Tradition</span>
+              <select id="consensus-type-select"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">Book</span>
+              <select id="consensus-book-select"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">Ch</span>
+              <select id="consensus-ch-select"></select>
+            </label>
+            <button type="button" class="btn btn-subtle" id="btn-consensus-prev" aria-label="Previous chapter">←</button>
+            <button type="button" class="btn btn-subtle" id="btn-consensus-next" aria-label="Next chapter">→</button>
+            <a class="btn btn-subtle" id="btn-consensus-download" download>Download MBR .txt</a>
+          </div>
+        </div>
+
+        <div class="consensus-banner" id="consensus-meta"></div>
+
+        <div class="consensus-toolbar">
+          <div class="atlas-legend" aria-label="Wording stability scale">
+            <span class="legend-item">
+              <span class="legend-swatch legend-swatch--cool3" aria-hidden="true"></span>
+              <span>≥85% cool consensus</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch legend-swatch--cool2" aria-hidden="true"></span>
+              <span>68–84%</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch legend-swatch--cool1" aria-hidden="true"></span>
+              <span>52–67%</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch legend-swatch--cool0" aria-hidden="true"></span>
+              <span>&lt;52% unstable (clear)</span>
+            </span>
+          </div>
+          <div class="consensus-mode-group" role="group" aria-label="Heatmap emphasis mode">
+            <button type="button" class="mode-pill is-active" data-mode="gradient">Subtle cool wash</button>
+            <button type="button" class="mode-pill" data-mode="unstable">Unstable underline only</button>
+          </div>
+        </div>
+
+        <div class="reader-pane consensus-reader-pane" id="consensus-reader-pane">
+          <div class="loading-cell">Loading consensus chapter…</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Multidirectional radial wording tooltip constellation (top-layer popover) -->
+    <div id="radial-burst" popover="manual" role="tooltip" class="radial-burst" aria-hidden="true">
+      <svg class="burst-web" id="burst-web" aria-hidden="true"></svg>
+      <div class="burst-nodes" id="burst-nodes"></div>
+    </div>
+
+    <!-- Native modal dialog for full verse MBR edition breakdown -->
+    <dialog id="verse-compare-dialog" closedby="any" aria-labelledby="verse-dialog-title" class="verse-dialog">
+      <div class="verse-dialog-shell">
+        <div class="verse-dialog-head">
+          <div>
+            <div class="verse-dialog-eyebrow" id="verse-dialog-eyebrow"></div>
+            <h1 id="verse-dialog-title" class="verse-dialog-title">Verse Consensus Breakdown</h1>
+          </div>
+          <form method="dialog">
+            <button type="submit" class="btn btn-subtle" autofocus aria-label="Close breakdown">Close</button>
+          </form>
+        </div>
+        <div class="verse-dialog-body" id="verse-dialog-body"></div>
+      </div>
+    </dialog>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Frontier R&amp;D · AI Bible Factory</span>
+        <span id="footer-note">Served from Cloudflare Workers + R2</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/factory-100/app.js"></script>
+  </body>
+</html>
