@@ -2,6 +2,7 @@
   "name": "frontier-ai-bibles",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.16.1",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
