@@ -14,8 +14,130 @@ export interface ActorIdentity {
   agent_name: string;
   agent_harness: string;
   model_id: string;
-  auth_mode: "admin" | "token" | "anonymous";
+  auth_mode: "admin" | "token" | "volunteer" | "anonymous";
   token_prefix?: string;
+  scopes?: string[];
+  donor_id?: string;
+}
+
+export interface DonorRecord {
+  donor_id: string;
+  handle: string;
+  display_name: string;
+  token_prefix: string;
+  agent_harness: string;
+  preferred_model_id: string | null;
+  last_model_id: string | null;
+  last_model_tier: string | null;
+  budget_policy: string;
+  reset_schedule_note: string | null;
+  cadence_policy?: string | null;
+  custom_schedule_prompt?: string | null;
+  can_review_languages?: number;
+  review_languages_text?: string | null;
+  review_email?: string | null;
+  quality_tier: string;
+  quality_notes: string | null;
+  missions_claimed: number;
+  missions_completed: number;
+  contributions_submitted: number;
+  contributions_accepted: number;
+  contributions_rejected: number;
+  verses_contributed: number;
+  resources_contributed: number;
+  created_at: string;
+  last_seen_at: string;
+}
+
+export interface MissionRecord {
+  mission_id: string;
+  iso3: string;
+  kind: string;
+  required_tier: string;
+  priority: number;
+  title: string;
+  instructions: string;
+  payload_json: string | null;
+  status: string;
+  claimed_by_donor_id: string | null;
+  claimed_by_handle: string | null;
+  claimed_by_model: string | null;
+  claimed_at: string | null;
+  lease_expires_at: string | null;
+  completed_contribution_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContributionRecord {
+  contrib_id: string;
+  receipt_id: string;
+  mission_id: string | null;
+  iso3: string;
+  kind: string;
+  donor_id: string;
+  donor_handle: string;
+  agent_harness: string | null;
+  model_id: string;
+  model_slug: string;
+  model_tier: string;
+  summary: string;
+  verses_count: number;
+  resources_count: number;
+  review_status: string;
+  review_notes: string | null;
+  r2_key: string;
+  sha256: string;
+  created_at: string;
+}
+
+export interface ContributionReceipt {
+  receipt_id: string;
+  contrib_id: string;
+  share_url: string;
+  iso3: string;
+  language_name: string;
+  speakers: number;
+  kind: string;
+  donor_handle: string;
+  model_slug: string;
+  model_tier: string;
+  verses_count: number;
+  resources_count: number;
+  sha256: string;
+  r2_key: string;
+  created_at: string;
+  share_text: string;
+  user_message_guidance: string;
+}
+
+export interface ComputeOverview {
+  totals: {
+    donors_total: number;
+    contributions_total: number;
+    verses_contributed: number;
+    resources_contributed: number;
+    missions_open: number;
+    missions_open_orchestrator: number;
+    missions_open_fallback: number;
+    missions_claimed: number;
+    frontier_contributions: number;
+    fallback_contributions: number;
+  };
+  top_donors: Array<{
+    donor_id: string;
+    handle: string;
+    display_name: string;
+    agent_harness: string;
+    last_model_id: string | null;
+    last_model_tier: string | null;
+    quality_tier: string;
+    contributions_submitted: number;
+    verses_contributed: number;
+    resources_contributed: number;
+    last_seen_at: string;
+  }>;
+  recent_contributions: ContributionRecord[];
 }
 
 export interface LanguageRecord {

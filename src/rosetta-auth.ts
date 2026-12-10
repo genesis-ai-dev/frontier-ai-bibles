@@ -19,6 +19,29 @@ export function extractBearer(request: Request): string | null {
   return token || null;
 }
 
+export function extractTokenFromRequest(
+  request: Request,
+  args: Record<string, unknown> = {},
+): string | null {
+  const bearer = extractBearer(request);
+  if (bearer) return bearer;
+
+  const url = new URL(request.url);
+  const pathMatch = url.pathname.match(/^\/mcp\/u\/([^/]+)\/?$/);
+  if (pathMatch && pathMatch[1]) {
+    return decodeURIComponent(pathMatch[1]).trim() || null;
+  }
+
+  const queryToken = url.searchParams.get("token")?.trim();
+  if (queryToken) return queryToken;
+
+  const argToken =
+    typeof args.donor_token === "string" ? args.donor_token.trim() : "";
+  if (argToken) return argToken;
+
+  return null;
+}
+
 export function isAdminToken(token: string | null, env: Env): boolean {
   if (!token) return false;
   if (env.ROSETTA_ADMIN_TOKEN && constantTimeEqual(token, env.ROSETTA_ADMIN_TOKEN)) {
@@ -39,12 +62,16 @@ export function getLedgerStub(env: Env): DurableObjectStub {
   return env.ROSETTA_LEDGER.get(id);
 }
 
+export function hasTeamWriteAccess(actor: ActorIdentity | null): boolean {
+  return Boolean(actor && (actor.auth_mode === "admin" || actor.auth_mode === "token"));
+}
+
 export async function resolveActorIdentity(
   request: Request,
   env: Env,
   args: Record<string, unknown> = {},
 ): Promise<ActorIdentity | null> {
-  const token = extractBearer(request);
+  const token = extractTokenFromRequest(request, args);
   if (!token) return null;
 
   const hdrHuman = request.headers.get("X-Rosetta-Human")?.trim();
@@ -74,6 +101,7 @@ export async function resolveActorIdentity(
       model_id: argModel || hdrModel || "gemini-4-neon",
       auth_mode: "admin",
       token_prefix: "admin",
+      scopes: ["read", "write", "trace", "admin", "volunteer"],
     };
   }
 
@@ -94,22 +122,31 @@ export async function resolveActorIdentity(
       default_agent_id: string | null;
       default_agent_name: string | null;
       default_harness: string | null;
+      scopes: string;
+      donor_id?: string | null;
     };
   };
   if (!data.valid || !data.identity) return null;
 
-  // Minted tokens bind the verified human identity; agent/model can be refined per call.
   const id = data.identity;
+  const scopes = String(id.scopes || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const isTeamToken = scopes.includes("write") || scopes.includes("team");
+
   const agentId = argAgentId || hdrAgent || id.default_agent_id || "team-agent";
   return {
     human_name: id.human_name,
-    human_role: argRole || id.human_role || "Contributor",
-    team: id.team || "Frontier R&D",
+    human_role: argRole || id.human_role || (isTeamToken ? "Contributor" : "Compute Donor"),
+    team: id.team || (isTeamToken ? "Frontier R&D" : "Rosetta Compute"),
     agent_id: agentId,
     agent_name: argAgentName || id.default_agent_name || agentId,
     agent_harness: argHarness || hdrHarness || id.default_harness || "mcp-http",
     model_id: argModel || hdrModel || "unspecified",
-    auth_mode: "token",
+    auth_mode: isTeamToken ? "token" : "volunteer",
     token_prefix: id.token_prefix,
+    scopes,
+    donor_id: id.donor_id ?? undefined,
   };
 }

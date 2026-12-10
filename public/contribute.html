@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Turn Unused AI Quota Into Bible Translations — Project Rosetta · Frontier R&amp;D</title>
+    <meta
+      name="description"
+      content="Every week your AI subscription resets and leftover capacity disappears. Set one routine so expiring quota automatically drafts open Bible translations — without ever running you out."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Nova+Square&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      @font-face {
+        font-family: "Nova Square Fallback";
+        src: local("Arial");
+        size-adjust: 92%;
+        ascent-override: 105%;
+        descent-override: normal;
+        line-gap-override: normal;
+      }
+
+      :root {
+        color-scheme: light dark;
+
+        --bg: light-dark(#ffffff, #0b0c10);
+        --band: light-dark(#f8f9fa, #12141c);
+        --card-bg: light-dark(#ffffff, #14161c);
+        --surface-soft: light-dark(#f3f4f6, #1a1d26);
+        --ink: light-dark(#1a1a1a, #e6e6e6);
+        --heading: light-dark(#111111, #f2f2f2);
+        --muted: light-dark(#555555, #9ca3af);
+        --subtle: light-dark(#6b7280, #8892a4);
+        --border: light-dark(#e5e7eb, #1f2937);
+        --card-border: light-dark(transparent, #2d3340);
+
+        --accent: light-dark(#ce2029, #ff6b70);
+        --accent-solid: #ce2029;
+        --accent-hover: light-dark(#a4161f, #e02b35);
+        --accent-soft: light-dark(#fff5f5, rgba(255, 107, 112, 0.14));
+        --good: light-dark(#047857, #34d399);
+
+        --font-display: "Nova Square", "Nova Square Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Helvetica Neue", sans-serif;
+        --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        line-height: 1.55;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Band 0: Centered Frontier R&D wordmark bar */
+      .topbar {
+        min-height: 56px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 1rem;
+      }
+      .topbar__brand {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem 0.6rem;
+        color: var(--heading);
+        text-decoration: none;
+        max-width: 100%;
+      }
+      .topbar__brand:hover {
+        opacity: 0.82;
+        text-decoration: none;
+      }
+      .topbar__logo {
+        height: 1.32rem;
+        width: auto;
+        display: block;
+      }
+      .topbar__sep {
+        color: var(--muted);
+        opacity: 0.45;
+      }
+      .topbar__sub {
+        font-family: var(--font-display);
+        font-size: 0.98rem;
+        letter-spacing: 0.01em;
+        color: var(--heading);
+      }
+
+      /* Band 1: Centered above-the-fold funnel */
+      .hero-band {
+        padding: 2.5rem 1.25rem 4.25rem;
+        text-align: center;
+      }
+      .hero-inner {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .offer-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 1.1rem;
+      }
+      .hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: -0.015em;
+        margin: 0 auto 0.95rem;
+        max-width: 740px;
+        color: var(--heading);
+      }
+      .hero-title em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .hero-sub {
+        max-width: 580px;
+        margin: 0 auto 1.9rem;
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      /* Centered step column */
+      .step-wrap {
+        max-width: 480px;
+        margin: 0 auto;
+        text-align: left;
+      }
+      .step-kicker {
+        text-align: center;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 0.4rem;
+      }
+      .step-heading {
+        font-family: var(--font-display);
+        text-align: center;
+        font-size: 1.28rem;
+        font-weight: 400;
+        margin: 0 0 1rem;
+        color: var(--heading);
+      }
+      .step-sub {
+        text-align: center;
+        font-size: 0.94rem;
+        color: var(--muted);
+        margin: -0.4rem 0 1.1rem;
+      }
+
+      .field-input,
+      .field-select,
+      .field-textarea {
+        width: 100%;
+        border: 1.5px solid transparent;
+        border-radius: 8px;
+        background: var(--surface-soft);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        padding: 0 1rem;
+        transition: border-color 140ms ease, background 140ms ease;
+      }
+      .field-input,
+      .field-select {
+        height: 54px;
+      }
+      .field-textarea {
+        padding: 0.85rem 1rem;
+        min-height: 92px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+      .field-input::placeholder,
+      .field-textarea::placeholder {
+        color: var(--subtle);
+      }
+      .field-input:focus,
+      .field-select:focus,
+      .field-textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: var(--bg);
+      }
+
+      .examples-line {
+        text-align: center;
+        font-size: 0.82rem;
+        color: var(--subtle);
+        margin: 0.65rem 0 1.1rem;
+      }
+      .example-link {
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        color: var(--muted);
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .example-link:hover {
+        color: var(--accent);
+      }
+
+      .btn-cta {
+        width: 100%;
+        height: 56px;
+        border: none;
+        border-radius: 8px;
+        background: var(--accent-solid);
+        color: #ffffff;
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 140ms ease, transform 120ms ease;
+      }
+      .btn-cta:hover {
+        background: var(--accent-hover);
+      }
+      .btn-cta:active {
+        transform: translateY(1px);
+      }
+      .btn-cta:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .btn-outline {
+        width: 100%;
+        height: 48px;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.94rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 0.65rem;
+      }
+      .btn-outline:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .btn-small {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 0.42rem 0.78rem;
+        cursor: pointer;
+      }
+      .btn-small:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn-small--primary {
+        background: var(--accent-solid);
+        border-color: var(--accent-solid);
+        color: #ffffff;
+      }
+      .btn-small--primary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+        color: #ffffff;
+      }
+
+      .micro-note {
+        text-align: center;
+        font-size: 0.82rem;
+        color: var(--subtle);
+        margin: 0.75rem 0 0;
+      }
+
+      .back-row {
+        text-align: center;
+        margin-top: 0.85rem;
+      }
+      .back-btn {
+        background: none;
+        border: none;
+        font: inherit;
+        font-size: 0.86rem;
+        color: var(--subtle);
+        cursor: pointer;
+      }
+      .back-btn:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+
+      /* Step 2 schedule cards */
+      .cadence-list {
+        display: grid;
+        gap: 0.6rem;
+        margin-bottom: 1rem;
+      }
+      .cadence-card {
+        display: block;
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        background: var(--surface-soft);
+        border: 1.5px solid transparent;
+        cursor: pointer;
+        transition: border-color 140ms ease, background 140ms ease;
+      }
+      .cadence-card:hover {
+        border-color: var(--border);
+      }
+      .cadence-card.is-selected {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+      .cadence-card input {
+        margin-right: 0.5rem;
+        accent-color: var(--accent-solid);
+      }
+      .cadence-card__title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--heading);
+      }
+      .cadence-card__desc {
+        margin: 0.25rem 0 0 1.45rem;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+
+      .sub-field {
+        margin-bottom: 1rem;
+      }
+      .sub-field label {
+        display: block;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 0.35rem;
+      }
+
+      /* Live preview collapsible + final textareas */
+      .preview-toggle {
+        max-width: 480px;
+        margin: 1.35rem auto 0;
+        text-align: center;
+      }
+      .preview-toggle summary {
+        list-style: none;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .preview-toggle summary::-webkit-details-marker {
+        display: none;
+      }
+      .preview-toggle summary:hover {
+        color: var(--accent);
+      }
+      .preview-panel {
+        margin-top: 0.85rem;
+        text-align: left;
+      }
+      .prompt-box {
+        width: 100%;
+        min-height: 240px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-soft);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        line-height: 1.5;
+        padding: 0.85rem;
+        resize: vertical;
+      }
+      .copy-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.4rem;
+        flex-wrap: wrap;
+      }
+      .copy-label {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--heading);
+      }
+      .copy-fb {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--good);
+      }
+
+      /* Band 2: Clean 3-card How it works */
+      .how-band {
+        background: var(--band);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 3.3rem 1.25rem;
+      }
+      .how-inner {
+        max-width: 860px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .how-heading {
+        font-family: var(--font-display);
+        font-size: 1.7rem;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+        margin: 0 0 1.75rem;
+        color: var(--heading);
+      }
+      .cards-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.15rem;
+        text-align: left;
+      }
+      @media (max-width: 760px) {
+        .cards-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .info-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 1.4rem 1.35rem;
+        box-shadow: light-dark(0 1px 3px rgba(17, 19, 23, 0.06), 0 2px 8px rgba(0, 0, 0, 0.45));
+      }
+      .info-card__tag {
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 0.55rem;
+      }
+      .info-card__title {
+        font-family: var(--font-display);
+        font-size: 1.08rem;
+        font-weight: 400;
+        margin: 0 0 0.45rem;
+        color: var(--heading);
+      }
+      .info-card__body {
+        font-size: 0.92rem;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.5;
+      }
+      .live-proof-line {
+        margin: 1.75rem 0 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      /* Band 3: Compact footer */
+      .site-footer {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 2.25rem 1.25rem 3rem;
+        text-align: center;
+        color: var(--subtle);
+        font-size: 0.82rem;
+      }
+      .footer-links {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        margin-top: 0.9rem;
+      }
+      .footer-links a {
+        color: var(--accent);
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Band 0: Centered Frontier R&D wordmark -->
+    <header class="topbar">
+      <a class="topbar__brand" href="/" aria-label="Frontier R&amp;D — Project Rosetta">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/brand/frontier-rnd-wordmark-dark.svg" />
+          <img
+            class="topbar__logo"
+            src="/brand/frontier-rnd-wordmark.svg"
+            alt="Frontier R&amp;D"
+            width="1600"
+            height="280"
+          />
+        </picture>
+        <span class="topbar__sep" aria-hidden="true">/</span>
+        <span class="topbar__sub">Project Rosetta</span>
+      </a>
+    </header>
+
+    <!-- Band 1: Centered Above-the-Fold Funnel -->
+    <section class="hero-band">
+      <div class="hero-inner">
+        <div class="offer-pill">• Free · 60-Second Setup</div>
+        <h1 class="hero-title">
+          Turn unused AI quota into <em>Bible translations</em>
+        </h1>
+        <p class="hero-sub">
+          Every week your AI subscription resets and leftover capacity disappears. Set one routine so
+          expiring quota automatically drafts open Bible translations — without ever running you out.
+        </p>
+
+        <div class="step-wrap">
+          <!-- STEP 1 -->
+          <div id="step-1">
+            <div class="step-kicker">Step 1 of 3</div>
+            <h2 class="step-heading">How should your contributions show up?</h2>
+            <input
+              id="inp-handle"
+              class="field-input"
+              type="text"
+              placeholder="Your name or handle (e.g. Sarah M., david-codex)"
+              maxlength="40"
+              autocomplete="nickname"
+            />
+            <p class="examples-line">
+              Examples:
+              <button type="button" class="example-link" data-fill-handle="Sarah M.">Sarah M.</button> ·
+              <button type="button" class="example-link" data-fill-handle="david-codex">david-codex</button> ·
+              <button type="button" class="example-link" data-fill-handle="Grace Tech">Grace Tech</button> ·
+              <button type="button" class="example-link" data-fill-handle="">Leave blank</button>
+            </p>
+            <button type="button" class="btn-cta" id="btn-step1-next">Continue →</button>
+            <p class="micro-note">Works with ChatGPT, Codex, Claude &amp; Gemini · $0 extra cost</p>
+          </div>
+
+          <!-- STEP 2 -->
+          <div id="step-2" hidden>
+            <div class="step-kicker">Step 2 of 3</div>
+            <h2 class="step-heading">How often should your AI pitch in?</h2>
+            <p class="step-sub">Your AI checks your live reset timer automatically.</p>
+
+            <div class="cadence-list" id="cadence-cards">
+              <label class="cadence-card is-selected" data-cadence="taper_3x_weekly">
+                <input type="radio" name="cadence" value="taper_3x_weekly" checked />
+                <span class="cadence-card__title">Smart Taper — 4 runs before reset (Recommended)</span>
+                <p class="cadence-card__desc">
+                  Runs at 3d, 2d, 1d &amp; 3h before reset — using 50% of whatever remains
+                  (80% → 40% → 20% → 10% → 5%). Never runs you dry.
+                </p>
+              </label>
+
+              <label class="cadence-card" data-cadence="weekly_pre_reset">
+                <input type="radio" name="cadence" value="weekly_pre_reset" />
+                <span class="cadence-card__title">Once a week right before reset</span>
+                <p class="cadence-card__desc">
+                  Runs ~3 hours before reset, leaving your chosen cushion untouched.
+                </p>
+              </label>
+
+              <label class="cadence-card" data-cadence="light_10_pct">
+                <input type="radio" name="cadence" value="light_10_pct" />
+                <span class="cadence-card__title">Light touch (10%)</span>
+                <p class="cadence-card__desc">
+                  Runs once before reset using at most 10% of remaining allowance.
+                </p>
+              </label>
+
+              <label class="cadence-card" data-cadence="custom">
+                <input type="radio" name="cadence" value="custom" />
+                <span class="cadence-card__title">Custom rule (plain English)</span>
+                <p class="cadence-card__desc">
+                  Describe what you want and it goes straight into your prompt.
+                </p>
+              </label>
+            </div>
+
+            <div class="sub-field" id="budget-cushion-wrap">
+              <label for="inp-budget">How much remaining capacity to leave untouched</label>
+              <select id="inp-budget" class="field-select">
+                <option value="leave_50_pct" selected>Always leave 50% untouched (Recommended)</option>
+                <option value="use_25_pct">Use ~25% of remaining (leave 75%)</option>
+                <option value="use_10_pct">Use ~10% of remaining (leave 90%)</option>
+                <option value="use_all">Use up to 100% right before reset</option>
+              </select>
+            </div>
+
+            <div class="sub-field" id="custom-rule-wrap" hidden>
+              <label for="inp-custom-rule">Describe your preferred schedule &amp; cap</label>
+              <textarea
+                id="inp-custom-rule"
+                class="field-textarea"
+                placeholder="e.g. Run every Tuesday and Friday night, and always leave 40% untouched."
+                maxlength="400"
+              ></textarea>
+            </div>
+
+            <button type="button" class="btn-cta" id="btn-step2-next">One Last Question →</button>
+            <div class="back-row">
+              <button type="button" class="back-btn" id="btn-step2-back">← Back</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div id="step-3" hidden>
+            <div class="step-kicker">Step 3 of 3</div>
+            <h2 class="step-heading">One last thing: could you help review a language?</h2>
+            <p class="step-sub">
+              Do you read or speak any language besides English that you'd be open to helping review someday?
+            </p>
+
+            <button type="button" class="btn-cta" id="btn-review-no">No, get my prompt →</button>
+            <button type="button" class="btn-outline" id="btn-review-yes">Yes, I know a language</button>
+
+            <div id="reviewer-fields" hidden style="margin-top:1.1rem;">
+              <div class="sub-field">
+                <label for="inp-review-langs">Which language(s) can you read or review?</label>
+                <textarea
+                  id="inp-review-langs"
+                  class="field-textarea"
+                  placeholder="e.g. Indonesian / Banjar (native), or Hindi &amp; Urdu"
+                  maxlength="400"
+                ></textarea>
+              </div>
+              <div class="sub-field">
+                <label for="inp-review-email">What email can we reach out to for review?</label>
+                <input
+                  id="inp-review-email"
+                  class="field-input"
+                  type="email"
+                  placeholder="you@example.com"
+                  maxlength="160"
+                />
+                <p class="micro-note" style="text-align:left;margin-top:0.35rem;">
+                  Private for Frontier R&amp;D team outreach only — never shown publicly.
+                </p>
+              </div>
+              <button type="button" class="btn-cta" id="btn-step3-submit">Finish &amp; Get My Prompt →</button>
+            </div>
+
+            <div class="back-row">
+              <button type="button" class="back-btn" id="btn-step3-back">← Back</button>
+            </div>
+          </div>
+
+          <!-- STEP 4: Ready to Paste -->
+          <div id="step-done" hidden>
+            <div class="step-kicker">Ready</div>
+            <h2 class="step-heading">2 quick pastes and you're live</h2>
+            <p class="step-sub">
+              Connect your private MCP link once, then paste the prompt into your chat.
+            </p>
+
+            <div class="sub-field">
+              <div class="copy-row">
+                <span class="copy-label">1. Your Personal MCP Server URL</span>
+                <div>
+                  <span class="copy-fb" id="fb-mcp-url"></span>
+                  <button type="button" class="btn-small" id="btn-copy-url">Copy URL</button>
+                </div>
+              </div>
+              <input
+                id="out-mcp-url"
+                class="field-input"
+                type="text"
+                readonly
+                style="font-family:var(--font-mono);font-size:0.83rem;height:46px;"
+              />
+              <details style="margin-top:0.45rem;font-size:0.83rem;color:var(--muted);">
+                <summary style="cursor:pointer;font-weight:600;color:var(--heading);">How to add this in ChatGPT Developer Mode ▾</summary>
+                <ol style="padding-left:1.25rem;margin:0.45rem 0 0;">
+                  <li>In ChatGPT: <strong>Settings → Apps &amp; Connectors → Advanced → Enable Developer Mode</strong>.</li>
+                  <li>Click <strong>Add Custom MCP Server</strong>, paste your URL above, and choose <strong>Authentication: None</strong>.</li>
+                  <li>Enable the connector in a new chat with your latest frontier model (e.g. GPT-5 / GPT-6) and paste the prompt below.</li>
+                </ol>
+              </details>
+            </div>
+
+            <div class="sub-field">
+              <div class="copy-row">
+                <span class="copy-label">2. Paste This Into Your Chat</span>
+                <div>
+                  <span class="copy-fb" id="fb-prompt"></span>
+                  <button type="button" class="btn-small" id="btn-select-prompt">Select All</button>
+                  <button type="button" class="btn-small btn-small--primary" id="btn-copy-prompt">Copy Prompt</button>
+                </div>
+              </div>
+              <textarea id="out-prompt" class="prompt-box" readonly></textarea>
+              <p class="micro-note" style="text-align:left;margin-top:0.35rem;">
+                In Safari? Tap <strong>Select All</strong> or tap inside the box above and press ⌘C / Copy.
+              </p>
+            </div>
+
+            <div class="sub-field" style="padding-top:0.75rem;border-top:1px solid var(--border);">
+              <div class="copy-row">
+                <span class="copy-label">3. Tell Friends (Optional)</span>
+                <div>
+                  <span class="copy-fb" id="fb-share"></span>
+                  <button type="button" class="btn-small" id="btn-copy-share">Copy Post</button>
+                </div>
+              </div>
+              <textarea id="out-share" class="field-textarea" readonly style="min-height:68px;font-size:0.86rem;">I'm donating my excess AI subscription capacity to accelerate Bible translation via Project Rosetta (Open AI First-Draft Starter Kits for unreached languages). Join in 60 seconds: https://ai.frontierrnd.com/contribute</textarea>
+            </div>
+
+            <div class="back-row">
+              <button type="button" class="back-btn" id="btn-start-over">Edit settings</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiet collapsible live prompt preview -->
+        <details class="preview-toggle" id="live-preview-details">
+          <summary id="preview-summary">See your prompt building live (Step 1 of 3) ▾</summary>
+          <div class="preview-panel">
+            <div class="copy-row">
+              <span class="copy-fb" id="fb-preview"></span>
+              <div>
+                <button type="button" class="btn-small" id="btn-select-preview">Select All</button>
+                <button type="button" class="btn-small" id="btn-copy-preview">Copy Draft</button>
+              </div>
+            </div>
+            <textarea id="live-preview-box" class="prompt-box" readonly></textarea>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Band 2: Clean 3-Card How It Works -->
+    <section class="how-band">
+      <div class="how-inner">
+        <h2 class="how-heading">How it works</h2>
+        <div class="cards-3">
+          <article class="info-card">
+            <div class="info-card__tag">01 · Connect Once</div>
+            <h3 class="info-card__title">Add your MCP link</h3>
+            <p class="info-card__body">
+              Paste your personal MCP connector into ChatGPT, Codex, Claude, or Gemini in under a minute.
+            </p>
+          </article>
+          <article class="info-card">
+            <div class="info-card__tag">02 · Smart Taper</div>
+            <h3 class="info-card__title">Donate only leftovers</h3>
+            <p class="info-card__body">
+              Your AI checks your live weekly reset and only uses the spare percentage you choose to share.
+            </p>
+          </article>
+          <article class="info-card">
+            <div class="info-card__tag">03 · Open Impact</div>
+            <h3 class="info-card__title">Accelerate real drafts</h3>
+            <p class="info-card__body">
+              Frontier models orchestrate grammars and chapter briefs into Open AI First-Draft Starter Kits (CC0 1.0).
+            </p>
+          </article>
+        </div>
+        <p class="live-proof-line" id="live-proof-line">
+          11 open languages · <a href="/">Explore the live observatory →</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Band 3: Compact Footer -->
+    <footer class="site-footer">
+      <p style="margin:0;">
+        All outputs are Open AI First-Draft Starter Kits (CC0 1.0) created to serve local churches
+        and Disciple Making Movements. Compute proof cards are verifiable public records for open
+        transparency and social sharing — not charitable or tax receipts.
+      </p>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="/">Live Observatory</a>
+        <a href="/api/rosetta/model-policy" target="_blank" rel="noopener noreferrer">OpenRouter Model Policy</a>
+        <a href="/factory-100/">100-NT Proof</a>
+        <a href="https://github.com/genesis-ai-dev/frontier-ai-bibles" target="_blank" rel="noopener noreferrer">GitHub: frontier-ai-bibles</a>
+        <a href="https://github.com/genesis-ai-dev/all-access-factory" target="_blank" rel="noopener noreferrer">GitHub: all-access-factory</a>
+        <a href="https://frontierrnd.com" target="_blank" rel="noopener noreferrer">frontierrnd.com</a>
+      </nav>
+    </footer>
+
+    <script>
+      const state = {
+        step: 1,
+        handle: "",
+        cadence: "taper_3x_weekly",
+        budget: "leave_50_pct",
+        customRule: "",
+        reviewLangs: "",
+        reviewEmail: "",
+        personalMcpUrl: "",
+        donorHandleAssigned: "",
+      };
+
+      function budgetDescription(policy) {
+        switch (policy) {
+          case "use_10_pct":
+            return "use ~10% of remaining usage (leave 90% untouched)";
+          case "use_25_pct":
+            return "use ~25% of remaining usage (leave 75% untouched)";
+          case "use_all":
+            return "use up to 100% of remaining spare usage right before reset";
+          case "leave_50_pct":
+          default:
+            return "always leave at least 50% of whatever remains untouched";
+        }
+      }
+
+      function generatePromptText() {
+        const mcpTarget = state.personalMcpUrl || "https://ai.frontierrnd.com/mcp/u/<YOUR_PERSONAL_TOKEN>";
+        const creditName = state.donorHandleAssigned || state.handle.trim() || "auto-assigned handle";
+        const budgetDesc = budgetDescription(state.budget);
+
+        const snapshotFloor =
+          state.budget === "use_all"
+            ? "Read the starting remaining percentage S from your usage snapshot and set a safety floor of 5%."
+            : state.budget === "use_25_pct"
+              ? "Read the starting remaining percentage S from your usage snapshot and set your stop floor to S * 0.75 (leaving 75% of S untouched)."
+              : state.budget === "use_10_pct" || state.cadence === "light_10_pct"
+                ? "Read the starting remaining percentage S from your usage snapshot and set your stop floor to S * 0.90 (leaving 90% of S untouched)."
+                : "Read the starting remaining percentage S from your usage snapshot and set your stop floor to S * 0.50 (leaving half of S untouched).";
+
+        const snapshotRule =
+          "Run 1 mission at a time, re-checking the usage snapshot after each completed mission, and stop once remaining allowance is at or below that floor (or after 3 missions if no live snapshot exists). " +
+          "A usage snapshot is sufficient — do NOT skip the run just because the platform has no hard server-side spend cap. Only skip if remaining usage is already below the reserve floor (e.g. < 10% remaining).";
+
+        let scheduleBlock = "";
+        if (state.cadence === "taper_3x_weekly") {
+          scheduleBlock =
+            "Check my live weekly allowance & reset timestamp automatically (only ask me if your tools cannot see usage). " +
+            "Set up a daily scheduled check before my live reset that runs whenever we are roughly 3 days, 2 days, 1 day, and 3 hours before reset. " +
+            `At the start of each eligible run, recalculate and ${budgetDesc} (for example: 80% -> 40% -> 20% -> 10% -> 5%). ${snapshotFloor} ${snapshotRule}`;
+        } else if (state.cadence === "weekly_pre_reset") {
+          scheduleBlock =
+            "Check my live weekly allowance & reset timestamp automatically (or ask me once if unavailable). " +
+            `Set up a recurring weekly routine ~3 hours before my live reset that will ${budgetDesc}. ${snapshotFloor} ${snapshotRule}`;
+        } else if (state.cadence === "light_10_pct") {
+          scheduleBlock =
+            "Check my live weekly allowance & reset timestamp automatically (or ask me once if unavailable). " +
+            `Set up a recurring weekly routine right before my reset using at most 10% of remaining allowance. ${snapshotFloor} ${snapshotRule}`;
+        } else {
+          const customText = (
+            state.customRule.trim() ||
+            "Run on my preferred weekly cadence and never exceed my remaining quota cap"
+          ).replace(/[.!?]+$/, "");
+          scheduleBlock =
+            `Follow my custom schedule & cap rule: "${customText}". ${snapshotFloor} ${snapshotRule}`;
+        }
+
+        return `You are connected to Project Rosetta (${mcpTarget}) under handle "${creditName}" to turn my excess AI subscription capacity into verifiable Open AI First-Draft Starter Kits (CC0 1.0) for unmet 2033 Bible translation languages.
+
+1. Check Live Usage & Frontier Model Tier:
+   - Inspect my live weekly allowance and reset time if your tools expose a usage snapshot.
+   - Call rosetta_get_model_policy with your active model_id (OpenRouter slug like openai/gpt-5, openai/gpt-6, anthropic/claude-opus-5.5, google/gemini-4-neon, x-ai/grok-4.7).
+   - If frontier_orchestrator: prioritize orchestrate_chapter_brief, orchestrate_grammar, draft_chunk, or qa_audit missions.
+   - If worker_fallback (mini/nano/flash/haiku): tell me briefly that switching to the latest frontier model unlocks orchestration, and run orchestrated_predict or harvest_hunt tasks instead.
+
+2. Set Up Automatic Routine:
+   - ${scheduleBlock}
+   - On each eligible run (and right now for 1 starter mission):
+     a) Call rosetta_list_missions and rosetta_claim_mission (passing your exact model_id). Harvested seed packs, grammars, lexicons, and source chunks are returned inline.
+     b) Follow Rosetta guardrails strictly: OPEN languages only, zero copyrighted cloning, and label all Bible drafts as Open AI First-Draft Starter Kits (CC0 1.0).
+     c) Submit your work via rosetta_submit_contribution with verses_count / resources_count.
+
+3. Verifiable Compute Proof Card & Share:
+   - Show me my verifiable compute proof card link (https://ai.frontierrnd.com/c/<receipt_id>) for open transparency & social sharing (not a charitable/tax receipt), plus a short blurb saying I'm donating my excess AI subscription capacity to accelerate Bible translation.
+
+Let's start right now: check my live usage & reset timeline, verify rosetta_get_model_policy, set up the recurring routine above, and run 1 starter mission now so I can see my first proof card.`;
+      }
+
+      function refreshPreview() {
+        const text = generatePromptText();
+        document.getElementById("live-preview-box").value = text;
+        if (state.personalMcpUrl) {
+          document.getElementById("out-prompt").value = text;
+          document.getElementById("out-mcp-url").value = state.personalMcpUrl;
+        }
+      }
+
+      function goToStep(step) {
+        state.step = step;
+        ["step-1", "step-2", "step-3", "step-done"].forEach((id, idx) => {
+          document.getElementById(id).hidden = idx + 1 !== step;
+        });
+        const previewDetails = document.getElementById("live-preview-details");
+        previewDetails.hidden = step === 4;
+        if (step <= 3) {
+          document.getElementById("preview-summary").textContent = `See your prompt building live (Step ${step} of 3) ▾`;
+        }
+      }
+
+      async function safariSafeCopy(sourceEl, feedbackEl, label) {
+        const text = sourceEl.value !== undefined ? sourceEl.value : sourceEl.textContent || "";
+        sourceEl.focus();
+        if (typeof sourceEl.select === "function") {
+          sourceEl.select();
+          try {
+            sourceEl.setSelectionRange(0, text.length);
+          } catch {}
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            feedbackEl.textContent = `${label} copied ✓`;
+            setTimeout(() => (feedbackEl.textContent = ""), 2500);
+            return;
+          }
+        } catch {}
+        try {
+          const ok = document.execCommand("copy");
+          if (ok) {
+            feedbackEl.textContent = `${label} copied ✓`;
+            setTimeout(() => (feedbackEl.textContent = ""), 2500);
+            return;
+          }
+        } catch {}
+        feedbackEl.textContent = "Selected — press ⌘C / Ctrl+C";
+      }
+
+      async function finishRegistration(withReviewer) {
+        const btns = [
+          document.getElementById("btn-review-no"),
+          document.getElementById("btn-step3-submit"),
+        ];
+        btns.forEach((b) => {
+          if (b) b.disabled = true;
+        });
+        try {
+          const payload = {
+            handle: state.handle.trim() || undefined,
+            display_name: state.handle.trim() || undefined,
+            agent_harness: "chatgpt",
+            budget_policy: state.budget,
+            cadence_policy: state.cadence,
+            custom_schedule_prompt: state.cadence === "custom" ? state.customRule.trim() : undefined,
+            can_review_languages: Boolean(withReviewer),
+            review_languages_text: withReviewer ? state.reviewLangs.trim() : undefined,
+            review_email: withReviewer ? state.reviewEmail.trim() : undefined,
+          };
+          const resp = await fetch("/api/rosetta/donors/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) {
+            alert(data.error || "Could not create personal MCP link. Please try again.");
+            return;
+          }
+          state.personalMcpUrl = data.personal_mcp_url;
+          state.donorHandleAssigned = data.donor?.handle || state.handle;
+          refreshPreview();
+          goToStep(4);
+          loadLiveStats();
+        } finally {
+          btns.forEach((b) => {
+            if (b) b.disabled = false;
+          });
+        }
+      }
+
+      // Step 1
+      document.getElementById("inp-handle").addEventListener("input", (e) => {
+        state.handle = e.target.value;
+        refreshPreview();
+      });
+      document.getElementById("inp-handle").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          goToStep(2);
+        }
+      });
+      document.querySelectorAll("[data-fill-handle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-fill-handle") || "";
+          document.getElementById("inp-handle").value = val;
+          state.handle = val;
+          refreshPreview();
+        });
+      });
+      document.getElementById("btn-step1-next").addEventListener("click", () => goToStep(2));
+
+      // Step 2
+      document.querySelectorAll("#cadence-cards .cadence-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          document.querySelectorAll("#cadence-cards .cadence-card").forEach((c) => c.classList.remove("is-selected"));
+          card.classList.add("is-selected");
+          const input = card.querySelector("input[type='radio']");
+          if (input) input.checked = true;
+          state.cadence = card.getAttribute("data-cadence") || "taper_3x_weekly";
+          document.getElementById("custom-rule-wrap").hidden = state.cadence !== "custom";
+          document.getElementById("budget-cushion-wrap").hidden =
+            state.cadence === "custom" || state.cadence === "light_10_pct";
+          refreshPreview();
+        });
+      });
+      document.getElementById("inp-budget").addEventListener("change", (e) => {
+        state.budget = e.target.value;
+        refreshPreview();
+      });
+      document.getElementById("inp-custom-rule").addEventListener("input", (e) => {
+        state.customRule = e.target.value;
+        refreshPreview();
+      });
+      document.getElementById("btn-step2-back").addEventListener("click", () => goToStep(1));
+      document.getElementById("btn-step2-next").addEventListener("click", () => goToStep(3));
+
+      // Step 3 (demote "No, get my prompt" to secondary outline once "Yes" opens)
+      document.getElementById("btn-review-yes").addEventListener("click", () => {
+        document.getElementById("reviewer-fields").hidden = false;
+        const noBtn = document.getElementById("btn-review-no");
+        noBtn.classList.remove("btn-cta");
+        noBtn.classList.add("btn-outline");
+        document.getElementById("inp-review-langs").focus();
+      });
+      document.getElementById("btn-review-no").addEventListener("click", () => finishRegistration(false));
+      document.getElementById("inp-review-langs").addEventListener("input", (e) => {
+        state.reviewLangs = e.target.value;
+      });
+      document.getElementById("inp-review-email").addEventListener("input", (e) => {
+        state.reviewEmail = e.target.value;
+      });
+      document.getElementById("btn-step3-submit").addEventListener("click", () => {
+        if (!state.reviewLangs.trim()) {
+          alert("Please list which language(s) you can review (or click 'No, get my prompt').");
+          return;
+        }
+        finishRegistration(true);
+      });
+      document.getElementById("btn-step3-back").addEventListener("click", () => goToStep(2));
+
+      // Done & Copy
+      document.getElementById("btn-start-over").addEventListener("click", () => goToStep(1));
+      document.getElementById("btn-copy-url").addEventListener("click", () =>
+        safariSafeCopy(document.getElementById("out-mcp-url"), document.getElementById("fb-mcp-url"), "URL"),
+      );
+      document.getElementById("btn-copy-prompt").addEventListener("click", () =>
+        safariSafeCopy(document.getElementById("out-prompt"), document.getElementById("fb-prompt"), "Prompt"),
+      );
+      document.getElementById("btn-select-prompt").addEventListener("click", () => {
+        const el = document.getElementById("out-prompt");
+        el.focus();
+        el.select();
+        document.getElementById("fb-prompt").textContent = "Selected — press ⌘C / Ctrl+C";
+      });
+      document.getElementById("btn-copy-share").addEventListener("click", () =>
+        safariSafeCopy(document.getElementById("out-share"), document.getElementById("fb-share"), "Share post"),
+      );
+      document.getElementById("btn-copy-preview").addEventListener("click", () =>
+        safariSafeCopy(document.getElementById("live-preview-box"), document.getElementById("fb-preview"), "Draft"),
+      );
+      document.getElementById("btn-select-preview").addEventListener("click", () => {
+        const el = document.getElementById("live-preview-box");
+        el.focus();
+        el.select();
+        document.getElementById("fb-preview").textContent = "Selected — press ⌘C / Ctrl+C";
+      });
+
+      async function loadLiveStats() {
+        try {
+          const resp = await fetch("/api/rosetta/compute/overview");
+          const data = await resp.json();
+          const t = data.totals || {};
+          const open = Number(t.missions_open || 0);
+          const donors = Number(t.donors_total || 0);
+          const contribs = Number(t.contributions_total || 0);
+          document.getElementById("live-proof-line").innerHTML =
+            `11 open languages · ${open} missions ready · ${donors} donor${donors === 1 ? "" : "s"} · ${contribs} contribution${contribs === 1 ? "" : "s"} · <a href="/">Explore live observatory →</a>`;
+        } catch {}
+      }
+
+      refreshPreview();
+      loadLiveStats();
+    </script>
+  </body>
+</html>

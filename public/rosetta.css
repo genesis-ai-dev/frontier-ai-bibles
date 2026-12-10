@@ -1,41 +1,52 @@
-/* Project Rosetta — Open Observatory
-   Direction: basalt & limestone. A dark carved stele up top (the Rosetta Stone),
-   a ruled limestone ledger beneath. Hairlines instead of boxes, one lapis accent,
-   green / amber / red reserved for QA verdicts only. */
+/* Project Rosetta — Open Observatory (Frontier R&D Theme)
+   Crisp Frontier Light (#ffffff / #f8f9fa) and Dark (#0b0c10 / #14161c),
+   Nova Square display headings, Frontier Red (#ce2029 / #ff6b70) focal accent,
+   emerald / amber / red reserved for QA verdicts. */
+
+@font-face {
+  font-family: "Nova Square Fallback";
+  src: local("Arial");
+  size-adjust: 92%;
+  ascent-override: 105%;
+  descent-override: normal;
+  line-gap-override: normal;
+}
 
 :root {
   color-scheme: light dark;
 
-  --font-display: "Gloock", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: "Hanken Grotesk", "Avenir Next", "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --font-display: "Nova Square", "Nova Square Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Helvetica Neue", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-serif: var(--font-display);
 
-  --bg: light-dark(#efebe2, #0e1012);
-  --surface: light-dark(#f9f6ef, #15181b);
-  --surface-muted: light-dark(#e6e1d4, #1c2024);
-  --border: light-dark(#d3ccbc, #2a2f35);
-  --rule: light-dark(#17191b, #ece7db);
-  --text: light-dark(#17191b, #ece7db);
-  --muted: light-dark(#625d52, #9c968a);
+  --bg: light-dark(#ffffff, #0b0c10);
+  --surface: light-dark(#f8f9fa, #14161c);
+  --surface-muted: light-dark(#f3f4f6, #1a1d26);
+  --border: light-dark(#e5e7eb, #1f2937);
+  --rule: light-dark(#111111, #f2f2f2);
+  --text: light-dark(#1a1a1a, #e6e6e6);
+  --muted: light-dark(#555555, #9ca3af);
 
-  --accent: light-dark(#2440d8, #9db0ff);
-  --accent-ink: light-dark(#ffffff, #0e1012);
-  --accent-soft: color-mix(in oklab, var(--accent) 11%, transparent);
-  --gold: #d9a93a;
+  --accent: light-dark(#ce2029, #ff6b70);
+  --accent-solid: #ce2029;
+  --accent-solid-hover: light-dark(#a4161f, #e02b35);
+  --accent-ink: #ffffff;
+  --accent-soft: light-dark(#fff5f5, rgba(255, 107, 112, 0.12));
+  --gold: var(--accent);
 
-  --good: light-dark(#17703f, #5fd08a);
-  --warn: light-dark(#955800, #f0b64a);
-  --bad: light-dark(#b3261e, #ff8a7a);
-  --blue: var(--accent);
+  --good: light-dark(#047857, #34d399);
+  --warn: light-dark(#b45309, #fbbf24);
+  --bad: light-dark(#ce2029, #ff6b70);
+  --blue: light-dark(#2563eb, #60a5fa);
   --good-soft: color-mix(in oklab, var(--good) 13%, transparent);
   --warn-soft: color-mix(in oklab, var(--warn) 15%, transparent);
   --bad-soft: color-mix(in oklab, var(--bad) 13%, transparent);
-  --blue-soft: var(--accent-soft);
+  --blue-soft: color-mix(in oklab, var(--blue) 12%, transparent);
 
-  --basalt: #0e1012;
+  --basalt: light-dark(#f8f9fa, #0f1117);
 
-  --header-h: 3.5rem;
+  --header-h: 3.75rem;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -47,6 +58,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -57,6 +69,7 @@ body {
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   line-height: 1.55;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -113,39 +126,57 @@ strong {
   margin-inline: auto;
 }
 
-/* ───────────── Header (always basalt) ───────────── */
-
-.site-header,
-.mission-ribbon,
-.site-footer {
-  color-scheme: dark;
-  background: var(--basalt);
-  color: var(--text);
-}
+/* ───────────── Header (Frontier R&D light & dark) ───────────── */
 
 .site-header {
   position: sticky;
   top: 0;
   z-index: 30;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in oklab, var(--basalt) 88%, transparent);
+  background: light-dark(rgba(255, 255, 255, 0.92), rgba(11, 12, 16, 0.9));
+  color: var(--text);
   backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.mission-ribbon {
+  color: var(--text);
+}
+
+.site-footer {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.frontier-wordmark {
+  height: 1.35rem;
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+
+.brand-sep {
+  opacity: 0.32;
+  font-weight: 400;
 }
 
 .header-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.65rem 0.9rem;
   min-height: var(--header-h);
+  padding-block: 0.45rem;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
   color: inherit;
   text-decoration: none;
   flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .rosetta-crest {
@@ -232,7 +263,7 @@ strong {
   min-height: 2.5rem;
   padding: 0 1.05rem;
   border: 1px solid transparent;
-  border-radius: 2px;
+  border-radius: 6px;
   font: 600 0.84rem/1 var(--font-sans);
   letter-spacing: 0.01em;
   color: inherit;
@@ -252,15 +283,15 @@ strong {
 }
 
 .btn-primary {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
+  background: var(--accent-solid);
+  color: #ffffff;
+  border-color: var(--accent-solid);
 }
 
 .btn-primary:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--accent-solid-hover);
+  border-color: var(--accent-solid-hover);
+  color: #ffffff;
 }
 
 .btn-subtle {
@@ -329,10 +360,12 @@ strong {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(2.5rem, 6vw, 5rem) 0 0;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 0;
+  border-bottom: 1px solid var(--border);
   background:
-    radial-gradient(90rem 32rem at 82% -10%, rgb(217 169 58 / 0.13), transparent 62%),
-    radial-gradient(60rem 30rem at -5% 110%, rgb(157 176 255 / 0.1), transparent 60%), var(--basalt);
+    radial-gradient(75rem 28rem at 85% -10%, light-dark(rgba(206, 32, 41, 0.06), rgba(206, 32, 41, 0.14)), transparent 62%),
+    radial-gradient(55rem 26rem at -5% 110%, light-dark(rgba(8, 145, 178, 0.05), rgba(34, 211, 238, 0.08)), transparent 60%),
+    var(--basalt);
 }
 
 /* The stone's own Greek register, carved faintly into the slab. */
@@ -346,8 +379,7 @@ strong {
   letter-spacing: 0.42em;
   text-align: justify;
   word-break: break-all;
-  color: #ece7db;
-  opacity: 0.055;
+  color: light-dark(rgba(26, 26, 26, 0.032), rgba(230, 230, 230, 0.045));
   user-select: none;
   pointer-events: none;
   mask-image: linear-gradient(105deg, transparent 18%, #000 62%);
@@ -528,7 +560,7 @@ strong {
 }
 
 .register-cell:hover {
-  background: rgb(236 231 219 / 0.05);
+  background: color-mix(in oklab, var(--text) 5%, transparent);
 }
 
 .register-cell__iso {
@@ -577,7 +609,7 @@ strong {
   display: block;
   height: 3px;
   margin-top: 0.4rem;
-  background: rgb(236 231 219 / 0.12);
+  background: color-mix(in oklab, var(--text) 12%, transparent);
 }
 
 .register-cell__bar span {
@@ -1398,10 +1430,10 @@ strong {
 .code-block,
 .dialog-pre {
   padding: 1.1rem 1.25rem;
-  background: var(--basalt);
-  color: #d9d4c8;
-  border: 1px solid light-dark(transparent, #2a2f35);
-  border-radius: 2px;
+  background: light-dark(#f4f5f7, #111318);
+  color: light-dark(#1a1a1a, #e2e8f0);
+  border: 1px solid var(--border);
+  border-radius: 6px;
   font: 0.76rem/1.65 var(--font-mono);
   overflow: auto;
   max-height: 30rem;
@@ -1517,6 +1549,23 @@ strong {
   color: var(--muted);
 }
 
+.footer-inner a {
+  white-space: nowrap;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.9rem;
+}
+
+.repo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* ───────────── Wider screens ───────────── */
 
 @media (min-width: 60rem) {
@@ -1541,13 +1590,45 @@ strong {
   }
 }
 
-@media (max-width: 68rem) {
+@media (max-width: 82rem) {
   .mission-meta {
     display: none;
   }
 }
 
+@media (max-width: 68rem) {
+  .header-telemetry {
+    display: none;
+  }
+  .header-actions {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 44rem) {
+  .container {
+    width: min(100% - 1.5rem, 78rem);
+  }
+
+  .header-inner {
+    min-height: auto;
+    padding-block: 0.55rem;
+    gap: 0.45rem 0.5rem;
+  }
+
+  .brand {
+    flex-shrink: 1;
+    gap: 0.38rem;
+  }
+
+  .frontier-wordmark {
+    height: 1.05rem;
+  }
+
+  .brand-name {
+    font-size: 0.96rem;
+  }
+
   .brand-sub,
   .header-telemetry,
   .header-actions .btn-link {
@@ -1555,7 +1636,22 @@ strong {
   }
 
   .header-actions {
-    margin-left: auto;
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .site-header .btn {
+    flex: 1 1 auto;
+    min-height: 2rem;
+    padding-inline: 0.55rem;
+    font-size: 0.74rem;
+  }
+
+  .notebook-tablist {
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
   }
 
   .hero-figure {

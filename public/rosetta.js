@@ -58,11 +58,43 @@ function parseJsonSafe(raw, fallback = null) {
   }
 }
 
+function safeHttpUrl(raw) {
+  if (!raw || typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function isPrivateReferenceResource(r) {
+  return Boolean(
+    (typeof r.r2_key === "string" && r.r2_key.startsWith("rosetta/reference/")) ||
+      r.status === "reference_only",
+  );
+}
+
 function statusBadgeClass(status) {
   if (["aquilla_live", "verified", "ok", "complete"].includes(status)) return "badge--green";
-  if (["drafted", "qa_repair", "dmm_validating", "active", "in_progress"].includes(status)) {
+  if (
+    [
+      "drafted",
+      "qa_repair",
+      "dmm_validating",
+      "active",
+      "in_progress",
+      "reference_synthesized",
+    ].includes(status)
+  ) {
     return "badge--blue";
   }
+  if (["reference_only"].includes(status)) return "badge--amber";
   if (["quarantined", "warn", "fail"].includes(status)) return "badge--red";
   return "badge--muted";
 }
@@ -153,14 +185,18 @@ async function openTraceDialog(traceId) {
 
 async function openBlobDialog(r2Key) {
   const dlg = $("#rosetta-dialog");
+  const blobPath = String(r2Key || "")
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
   $("#dialog-eyebrow").textContent = "R2 Public Archive Object";
   $("#dialog-title").textContent = r2Key;
-  $("#dialog-meta").innerHTML = `<a class="btn btn-subtle btn-sm" href="/api/rosetta/blob/${encodeURIComponent(r2Key)}" target="_blank" rel="noopener">Open Raw URL ↗</a>`;
+  $("#dialog-meta").innerHTML = `<a class="btn btn-subtle btn-sm" href="/api/rosetta/blob/${blobPath}" target="_blank" rel="noopener">Open Raw URL ↗</a>`;
   $("#dialog-body").textContent = "Fetching object from R2…";
   dlg.showModal();
 
   try {
-    const res = await fetch(`/api/rosetta/blob/${encodeURIComponent(r2Key)}`);
+    const res = await fetch(`/api/rosetta/blob/${blobPath}`);
     const text = await res.text();
     $("#dialog-body").textContent = text.slice(0, 60000);
   } catch (err) {
@@ -655,7 +691,13 @@ function renderFolderDesk(dossier) {
         }
         ${
           resources.length
-            ? `<ul style="margin-top:0.75rem">${resources.map((r) => `<li><strong>[${esc(r.status)}]</strong> ${esc(r.title)} (<code>${esc(r.source_layer)}</code> · ${fmtNum(r.record_count)} records · by ${esc(r.added_by_human)})</li>`).join("")}</ul>`
+            ? `<ul style="margin-top:0.75rem">${resources
+                .map((r) => {
+                  const srcUrl = safeHttpUrl(r.url);
+                  const isPrivateRef = isPrivateReferenceResource(r);
+                  return `<li><strong>[${esc(r.status)}]</strong> ${esc(r.title)} (<code>${esc(r.source_layer)}</code> · ${fmtNum(r.record_count)} records · by ${esc(r.added_by_human)})${srcUrl ? ` · <a href="${esc(srcUrl)}" target="_blank" rel="noopener noreferrer">Original Source ↗</a>` : ""}${isPrivateRef ? ` · <em>Team-only vault (not redistributed)</em>` : r.r2_key ? ` · <button type="button" class="btn btn-subtle btn-sm" data-inspect-blob="${esc(r.r2_key)}">Inspect R2</button>` : ""}</li>`;
+                })
+                .join("")}</ul>`
             : `<p>No harvested resources registered yet for ${esc(l.iso3)}.</p>`
         }
         ${
@@ -706,8 +748,21 @@ function renderCorpusAndGrammars() {
 
   $("#corpus-resources-list").innerHTML =
     filteredRes
-      .map(
-        (r) => `
+      .map((r) => {
+        const srcUrl = safeHttpUrl(r.url);
+        const isPrivateRef = isPrivateReferenceResource(r);
+        const isTransformative = r.status === "reference_synthesized";
+        const inspectBtn =
+          !isPrivateRef && r.r2_key
+            ? `<button type="button" class="btn btn-subtle btn-sm" data-inspect-blob="${esc(r.r2_key)}">${isTransformative ? "Inspect Transformative Notes" : "Inspect R2 Artifact"}</button>`
+            : "";
+        const sourceLink = srcUrl
+          ? `<a class="btn btn-subtle btn-sm" href="${esc(srcUrl)}" target="_blank" rel="noopener noreferrer">Original Source ↗</a>`
+          : "";
+        const vaultBadge = isPrivateRef
+          ? `<span class="badge badge--amber" title="All Rights Reserved / reference-only source; raw text is restricted to authenticated team agents via MCP.">Team Vault Only · Not Redistributed</span>`
+          : "";
+        return `
         <div class="resource-item">
           <div class="resource-item__top">
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center">
@@ -719,10 +774,14 @@ function renderCorpusAndGrammars() {
           </div>
           <div class="folder-meta">Layer: <code>${esc(r.source_layer)}</code> · License: ${esc(r.license || "Open/Research")} · Added by ${esc(r.added_by_human)} via <code>${esc(r.added_by_agent)}</code></div>
           ${r.notes ? `<div style="font-size:0.84rem">${esc(r.notes)}</div>` : ""}
-          ${r.r2_key ? `<div><button type="button" class="btn btn-subtle btn-sm" data-inspect-blob="${esc(r.r2_key)}">Inspect R2 Artifact</button></div>` : ""}
+          ${
+            inspectBtn || sourceLink || vaultBadge
+              ? `<div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;margin-top:0.25rem">${inspectBtn}${sourceLink}${vaultBadge}</div>`
+              : ""
+          }
         </div>
-      `,
-      )
+      `;
+      })
       .join("") || `<div class="loading-box">No corpus resources match this filter.</div>`;
 
   const filteredNotes = state.notes.filter((n) => !isoFilter || n.iso3 === isoFilter);
