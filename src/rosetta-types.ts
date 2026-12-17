@@ -192,6 +192,10 @@ export interface VelocityPoint {
   verses_per_hour: number;
   estimated_hours_per_bible: number;
   notes: string | null;
+  /** 'auto' when the ledger recorded the checkpoint itself; null for seeded rows. */
+  source?: string | null;
+  /** Pipeline stage the language was in when an automatic checkpoint was recorded. */
+  stage?: string | null;
 }
 
 export interface CorpusResource {

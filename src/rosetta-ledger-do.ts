@@ -49,6 +49,17 @@ function jsonRes(body: unknown, status = 200): Response {
   });
 }
 
+/** Progress pushes inside one stage within this window update one checkpoint in place. */
+const VELOCITY_COALESCE_MS = 6 * 60 * 60 * 1000;
+
+function humanizeStage(stage: string): string {
+  return stage
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
 const ACTIVE_STATUSES = new Set([
   "in_progress",
   "harvesting",
@@ -338,6 +349,21 @@ export class RosettaLedgerDO extends DurableObject<Env> {
         // Column already exists on migrated DO instance
       }
     }
+
+    // `source` separates checkpoints the ledger records itself ('auto') from
+    // the hand-written seed timeline; `stage` lets consecutive progress pushes
+    // inside one pipeline stage collapse into a single checkpoint.
+    const velocityAlterColumns = [
+      "ALTER TABLE velocity_points ADD COLUMN source TEXT",
+      "ALTER TABLE velocity_points ADD COLUMN stage TEXT",
+    ];
+    for (const stmt of velocityAlterColumns) {
+      try {
+        this.sql.exec(stmt);
+      } catch {
+        // Column already exists on migrated DO instance
+      }
+    }
   }
 
   private getMetaMap(): Record<string, string> {
@@ -609,7 +635,99 @@ export class RosettaLedgerDO extends DurableObject<Env> {
     };
   }
 
-  private upsertLanguage(l: Partial<LanguageRecord> & { iso3: string }): void {
+  /**
+   * Append a velocity checkpoint when a language upsert moves the portfolio:
+   * a stage transition or a change in AI-drafted verses. Without this the
+   * timeline only ever held the rows of the one-off seed, so the dashboard's
+   * "Latest checkpoint" froze while the live totals kept moving.
+   *
+   * Progress pushes inside one stage rewrite the newest automatic checkpoint
+   * in place (within VELOCITY_COALESCE_MS) instead of adding a row per push.
+   */
+  private recordVelocityCheckpoint(
+    before: (LanguageRecord & SqlRow) | undefined,
+    iso3: string,
+  ): void {
+    const after = this.sql
+      .exec<LanguageRecord & SqlRow>("SELECT * FROM languages WHERE iso3 = ?", iso3)
+      .toArray()[0];
+    if (!after) return;
+
+    const stage = String(after.stage || "queued");
+    const verses = Number(after.verses_ai_drafted || 0);
+    const stageChanged = before ? String(before.stage || "queued") !== stage : stage !== "queued";
+    const versesChanged = verses !== Number(before?.verses_ai_drafted || 0);
+    if (!stageChanged && !versesChanged) return;
+
+    const latest = this.sql
+      .exec<VelocityPoint & SqlRow>(
+        "SELECT * FROM velocity_points ORDER BY recorded_at DESC, id DESC LIMIT 1",
+      )
+      .toArray()[0];
+    const summary = this.computeSummary();
+    const ts = nowIso();
+    const name = after.name || iso3.toUpperCase();
+    const label = `${name}: ${humanizeStage(stage)}`;
+    const rate =
+      Number(after.verses_per_hour || 0) || Number(latest?.verses_per_hour || 0);
+    const hoursPerBible =
+      Number(summary.avg_hours_per_bible || 0) ||
+      Number(latest?.estimated_hours_per_bible || 0);
+    const notes = `${verses.toLocaleString("en-US")} AI verses drafted for ${name}; ${summary.total_verses_drafted.toLocaleString("en-US")} across ${summary.languages_total} languages.`;
+
+    const coalesce =
+      latest &&
+      latest.source === "auto" &&
+      latest.iso3 === iso3 &&
+      latest.stage === stage &&
+      Date.parse(ts) - Date.parse(latest.recorded_at) < VELOCITY_COALESCE_MS;
+
+    if (coalesce) {
+      this.sql.exec(
+        `UPDATE velocity_points SET
+          recorded_at = ?, label = ?, cumulative_verses_drafted = ?,
+          cumulative_verses_green = ?, languages_active = ?, languages_drafted = ?,
+          verses_per_hour = ?, estimated_hours_per_bible = ?, notes = ?
+        WHERE id = ?`,
+        ts,
+        label,
+        summary.total_verses_drafted,
+        summary.total_verses_verified_green,
+        summary.languages_in_progress,
+        summary.languages_drafted,
+        rate,
+        hoursPerBible,
+        notes,
+        latest.id ?? null,
+      );
+      return;
+    }
+
+    this.sql.exec(
+      `INSERT INTO velocity_points (
+        recorded_at, iso3, label, cumulative_verses_drafted,
+        cumulative_verses_green, languages_active, languages_drafted,
+        verses_per_hour, estimated_hours_per_bible, notes, source, stage
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'auto', ?)`,
+      ts,
+      iso3,
+      label,
+      summary.total_verses_drafted,
+      summary.total_verses_verified_green,
+      summary.languages_in_progress,
+      summary.languages_drafted,
+      rate,
+      hoursPerBible,
+      notes,
+      stage,
+    );
+  }
+
+  private upsertLanguage(
+    l: Partial<LanguageRecord> & { iso3: string },
+    opts: { recordVelocity?: boolean } = {},
+  ): void {
+    const recordVelocity = opts.recordVelocity !== false;
     const existing = this.sql
       .exec<LanguageRecord & SqlRow>(
         "SELECT * FROM languages WHERE iso3 = ?",
@@ -667,6 +785,7 @@ export class RosettaLedgerDO extends DurableObject<Env> {
         l.started_at ?? null,
         ts,
       );
+      if (recordVelocity) this.recordVelocityCheckpoint(undefined, l.iso3);
       return;
     }
 
@@ -736,6 +855,7 @@ export class RosettaLedgerDO extends DurableObject<Env> {
       ts,
       l.iso3,
     );
+    if (recordVelocity) this.recordVelocityCheckpoint(existing, l.iso3);
   }
 
   private upsertAgent(a: Partial<AgentRecord> & { agent_id: string }): AgentRecord {
@@ -1279,11 +1399,17 @@ export class RosettaLedgerDO extends DurableObject<Env> {
       }
       if (Array.isArray(body.languages)) {
         for (const l of body.languages) {
-          if (l.iso3) this.upsertLanguage(l as Partial<LanguageRecord> & { iso3: string });
+          // The seed carries its own hand-written timeline; do not derive checkpoints from it.
+          if (l.iso3) {
+            this.upsertLanguage(l as Partial<LanguageRecord> & { iso3: string }, {
+              recordVelocity: false,
+            });
+          }
         }
       }
       if (Array.isArray(body.velocity_points)) {
-        this.sql.exec("DELETE FROM velocity_points");
+        // Replace the seeded timeline only: checkpoints the ledger recorded itself survive a re-seed.
+        this.sql.exec("DELETE FROM velocity_points WHERE source IS NULL OR source != 'auto'");
         for (const vp of body.velocity_points) {
           this.sql.exec(
             `INSERT INTO velocity_points (
