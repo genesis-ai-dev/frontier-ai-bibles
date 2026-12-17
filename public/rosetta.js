@@ -535,6 +535,7 @@ async function selectLanguageFolder(iso3) {
 
   try {
     const res = await fetch(`/api/rosetta/languages/${encodeURIComponent(iso3)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     state.selectedDossier = data;
     renderFolderDesk(data);
@@ -928,20 +929,41 @@ async function probeLiveMcp() {
 }
 
 /* ---------- Data Loading ---------- */
-async function loadAllData() {
-  const [ovRes, resRes, gramRes, trRes, r2Res] = await Promise.all([
-    fetch("/api/rosetta/overview"),
-    fetch("/api/rosetta/resources"),
-    fetch("/api/rosetta/grammars"),
-    fetch("/api/rosetta/traces?limit=120"),
-    fetch("/api/rosetta/r2-index"),
-  ]);
+async function fetchJsonSafe(url, fallback) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      console.warn(`[rosetta] ${url} returned HTTP ${res.status}`);
+      return fallback;
+    }
+    return await res.json();
+  } catch (err) {
+    console.warn(`[rosetta] ${url} failed:`, err);
+    return fallback;
+  }
+}
 
-  const ov = await ovRes.json();
-  const resData = await resRes.json();
-  const gramData = await gramRes.json();
-  const trData = await trRes.json();
-  const r2Data = await r2Res.json();
+async function loadAllData() {
+  let ov;
+  try {
+    const ovRes = await fetch("/api/rosetta/overview");
+    if (!ovRes.ok) throw new Error(`HTTP ${ovRes.status}`);
+    ov = await ovRes.json();
+  } catch (err) {
+    const msg = `<div class="loading-box">Failed to load Project Rosetta overview (${esc(err.message)}). Click Refresh to retry.</div>`;
+    const hero = $("#hero-register");
+    if (hero) hero.innerHTML = msg;
+    const drawers = $("#cabinet-drawers");
+    if (drawers) drawers.innerHTML = msg;
+    return;
+  }
+
+  const [resData, gramData, trData, r2Data] = await Promise.all([
+    fetchJsonSafe("/api/rosetta/resources", { resources: [], notes: [] }),
+    fetchJsonSafe("/api/rosetta/grammars", { grammars: [] }),
+    fetchJsonSafe("/api/rosetta/traces?limit=120", { traces: [] }),
+    fetchJsonSafe("/api/rosetta/r2-index", { objects: [] }),
+  ]);
 
   state.overview = ov;
   state.resources = resData.resources || [];

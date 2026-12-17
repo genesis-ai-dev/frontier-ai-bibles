@@ -593,12 +593,11 @@ async function handleRosettaApi(
 
   const doUrl = `https://rosetta.internal${subPath}${url.search}`;
   const resp = await stub.fetch(doUrl);
-  const text = await resp.text();
   const cacheControl =
     subPath === "/summary"
       ? "public, max-age=15, stale-while-revalidate=30"
       : "public, max-age=10, stale-while-revalidate=20";
-  return new Response(text, {
+  return new Response(resp.body, {
     status: resp.status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",

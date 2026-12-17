@@ -364,6 +364,29 @@ export class RosettaLedgerDO extends DurableObject<Env> {
         // Column already exists on migrated DO instance
       }
     }
+
+    const dedupDone = this.sql
+      .exec<{ value: string }>(
+        "SELECT value FROM project_meta WHERE key = 'migration_grammars_dedup_v1'",
+      )
+      .toArray()[0];
+    if (!dedupDone) {
+      this.sql.exec(`
+        DELETE FROM grammars
+        WHERE id NOT IN (
+          SELECT id FROM (
+            SELECT id,
+                   ROW_NUMBER() OVER (
+                     PARTITION BY iso3, COALESCE(sha256, id), title
+                     ORDER BY version DESC, created_at DESC
+                   ) AS rn
+            FROM grammars
+          )
+          WHERE rn = 1
+        )
+      `);
+      this.setMeta("migration_grammars_dedup_v1", nowIso());
+    }
   }
 
   private getMetaMap(): Record<string, string> {
@@ -961,17 +984,43 @@ export class RosettaLedgerDO extends DurableObject<Env> {
   private async upsertGrammar(
     g: Partial<GrammarVersion> & { iso3: string; title: string; markdown_body: string },
   ): Promise<GrammarVersion> {
-    const maxRow = this.sql
-      .exec<{ v: number | null }>(
-        "SELECT MAX(version) AS v FROM grammars WHERE iso3 = ?",
+    const sha = g.sha256 || (await sha256Hex(g.markdown_body));
+    const latest = this.sql
+      .exec<GrammarVersion & SqlRow>(
+        "SELECT * FROM grammars WHERE iso3 = ? ORDER BY version DESC LIMIT 1",
         g.iso3,
       )
-      .one();
-    const version = g.version ?? Number(maxRow?.v || 0) + 1;
+      .toArray()[0];
+
+    if (g.version === undefined && !g.id && latest) {
+      const sameBody = latest.sha256
+        ? latest.sha256 === sha
+        : latest.markdown_body === g.markdown_body;
+      const sameTitle = latest.title === g.title;
+      const sameSummary =
+        g.summary === undefined || (g.summary ?? null) === (latest.summary ?? null);
+      const sameOrtho =
+        g.orthography_json === undefined ||
+        g.orthography_json === null ||
+        g.orthography_json === latest.orthography_json;
+      const sameOnom =
+        g.onomasticon_json === undefined ||
+        g.onomasticon_json === null ||
+        g.onomasticon_json === latest.onomasticon_json;
+      const sameRate =
+        g.rules_pass_rate === undefined ||
+        g.rules_pass_rate === null ||
+        g.rules_pass_rate === latest.rules_pass_rate;
+
+      if (sameBody && sameTitle && sameSummary && sameOrtho && sameOnom && sameRate) {
+        return latest;
+      }
+    }
+
+    const version = g.version ?? Number(latest?.version || 0) + 1;
     const id = g.id || `${g.iso3}_grammar_v${version}`;
     const ts = g.created_at || nowIso();
     let r2Key = g.r2_key || `rosetta/grammars/${g.iso3}_v${version}.md`;
-    let sha = g.sha256 || (await sha256Hex(g.markdown_body));
 
     await this.env.DATA_BUCKET.put(r2Key, g.markdown_body, {
       httpMetadata: { contentType: "text/markdown; charset=utf-8" },
@@ -1259,7 +1308,7 @@ export class RosettaLedgerDO extends DurableObject<Env> {
         .toArray();
       const grammars = this.sql
         .exec<GrammarVersion & SqlRow>(
-          "SELECT * FROM grammars WHERE iso3 = ? ORDER BY version DESC",
+          "SELECT * FROM grammars WHERE iso3 = ? ORDER BY version DESC LIMIT 10",
           iso3,
         )
         .toArray();
@@ -1309,14 +1358,41 @@ export class RosettaLedgerDO extends DurableObject<Env> {
 
     if (pathname === "/grammars" && request.method === "GET") {
       const iso3 = searchParams.get("iso3")?.toLowerCase();
-      const grammars = this.sql
-        .exec<GrammarVersion & SqlRow>(
-          iso3
-            ? "SELECT * FROM grammars WHERE iso3 = ? ORDER BY version DESC"
-            : "SELECT * FROM grammars ORDER BY created_at DESC, version DESC",
-          ...(iso3 ? [iso3] : []),
-        )
-        .toArray();
+      const allVersions = searchParams.get("all_versions") === "1";
+      const limitParam = Number(searchParams.get("limit") || 0);
+      let grammars: Array<GrammarVersion & SqlRow>;
+      if (iso3) {
+        const limit = Math.min(50, Math.max(1, limitParam || 10));
+        grammars = this.sql
+          .exec<GrammarVersion & SqlRow>(
+            "SELECT * FROM grammars WHERE iso3 = ? ORDER BY version DESC LIMIT ?",
+            iso3,
+            limit,
+          )
+          .toArray();
+      } else if (allVersions) {
+        const limit = Math.min(100, Math.max(1, limitParam || 50));
+        grammars = this.sql
+          .exec<GrammarVersion & SqlRow>(
+            "SELECT * FROM grammars ORDER BY created_at DESC, version DESC LIMIT ?",
+            limit,
+          )
+          .toArray();
+      } else {
+        grammars = this.sql
+          .exec<GrammarVersion & SqlRow>(
+            `SELECT id, iso3, version, title, summary, markdown_body, orthography_json,
+                    onomasticon_json, rules_pass_rate, r2_key, sha256,
+                    authored_by_human, authored_by_agent, created_at
+             FROM (
+               SELECT *, ROW_NUMBER() OVER (PARTITION BY iso3 ORDER BY version DESC, created_at DESC) AS rn
+               FROM grammars
+             )
+             WHERE rn = 1
+             ORDER BY created_at DESC, version DESC`,
+          )
+          .toArray();
+      }
       return jsonRes({ grammars });
     }
 
