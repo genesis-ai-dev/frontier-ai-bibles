@@ -5,6 +5,11 @@ import {
   isOrchestrationMissionKind,
   type ModelPolicyConfig,
 } from "./rosetta-model-policy";
+import {
+  chunkPayloadIsIssuable,
+  draftSubmissionIssue,
+  sourcesInventoryBlocksPublic,
+} from "./rosetta-mission-guards";
 import type {
   AgentRecord,
   ComputeOverview,
@@ -538,6 +543,24 @@ export class RosettaLedgerDO extends DurableObject<Env> {
       const obj = await this.env.DATA_BUCKET.get(r2Key);
       if (!obj) return null;
       return await obj.json();
+    } catch {
+      return null;
+    }
+  }
+
+  private async packBlocksPublic(iso3: string, cache?: Map<string, boolean>): Promise<boolean> {
+    const key = iso3.trim().toLowerCase();
+    if (cache?.has(key)) return cache.get(key) === true;
+    const blocked = sourcesInventoryBlocksPublic(await this.readPackSummary(key));
+    cache?.set(key, blocked);
+    return blocked;
+  }
+
+  private parseMissionPayload(payloadJson: string | null): Record<string, unknown> | null {
+    if (!payloadJson) return null;
+    try {
+      const parsed = JSON.parse(payloadJson) as unknown;
+      return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
     } catch {
       return null;
     }
@@ -2003,7 +2026,14 @@ export class RosettaLedgerDO extends DurableObject<Env> {
       if (status) rows = rows.filter((m) => m.status === status);
       if (tier) rows = rows.filter((m) => m.required_tier === tier);
 
-      return jsonRes({ missions: rows });
+      const packCache = new Map<string, boolean>();
+      const visible: Array<MissionRecord & SqlRow> = [];
+      for (const mission of rows) {
+        if (await this.packBlocksPublic(String(mission.iso3), packCache)) continue;
+        visible.push(mission);
+      }
+
+      return jsonRes({ missions: visible });
     }
 
     if (pathname === "/missions/seed" && request.method === "POST") {
@@ -2029,6 +2059,7 @@ export class RosettaLedgerDO extends DurableObject<Env> {
           .exec<{ opsec_tier: string }>("SELECT opsec_tier FROM languages WHERE iso3 = ?", iso3)
           .toArray()[0];
         if (!lang || lang.opsec_tier !== "OPEN") continue;
+        if (await this.packBlocksPublic(iso3)) continue;
 
         const requiredTier =
           m.required_tier ||
@@ -2136,18 +2167,41 @@ export class RosettaLedgerDO extends DurableObject<Env> {
           .map((l) => l.iso3.toLowerCase()),
       );
 
-      const allOpen = this.sql
+      const packCache = new Map<string, boolean>();
+      const openCandidates = this.sql
         .exec<MissionRecord & SqlRow>(
           "SELECT * FROM missions WHERE status = 'open' ORDER BY priority DESC, created_at ASC",
         )
         .toArray()
         .filter((m) => openLangs.has(String(m.iso3).toLowerCase()));
+      const allOpen: Array<MissionRecord & SqlRow> = [];
+      for (const mission of openCandidates) {
+        if (await this.packBlocksPublic(String(mission.iso3), packCache)) continue;
+        allOpen.push(mission);
+      }
 
       const availableFallback = allOpen.filter((m) => m.required_tier === "worker_fallback");
 
       let chosen: (MissionRecord & SqlRow) | undefined;
 
       if (body.mission_id) {
+        const requested = this.sql
+          .exec<MissionRecord & SqlRow>(
+            "SELECT * FROM missions WHERE mission_id = ?",
+            body.mission_id,
+          )
+          .toArray()[0];
+        if (requested && (await this.packBlocksPublic(String(requested.iso3), packCache))) {
+          return jsonRes({
+            claimed: false,
+            allowed: false,
+            reason: "sources_opsec_blocked",
+            error:
+              "This language pack's sources inventory is not OPEN, so the mission is withheld from public compute.",
+            mission_id: body.mission_id,
+            model_check: modelCheck,
+          });
+        }
         const target = allOpen.find((m) => m.mission_id === body.mission_id);
         if (!target) {
           return jsonRes({
@@ -2231,6 +2285,22 @@ export class RosettaLedgerDO extends DurableObject<Env> {
         });
       }
 
+      const chosenPayload = this.parseMissionPayload(chosen.payload_json);
+      if (chosenPayload && typeof chosenPayload.chunk_key === "string") {
+        const previewChunk = await this.readPackChunk(chosenPayload.chunk_key);
+        if (!chunkPayloadIsIssuable(previewChunk, chosenPayload)) {
+          return jsonRes({
+            claimed: false,
+            allowed: false,
+            reason: "chunk_data_missing",
+            error:
+              "Mission chunk payload is missing or has no existing draft verses in R2; refusing to issue an empty mission.",
+            mission_id: chosen.mission_id,
+            model_check: modelCheck,
+          });
+        }
+      }
+
       const leaseExpiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
       this.sql.exec(
         `UPDATE missions
@@ -2251,17 +2321,29 @@ export class RosettaLedgerDO extends DurableObject<Env> {
         chosen.mission_id,
       );
 
-      this.sql.exec(
-        "UPDATE donors SET missions_claimed = missions_claimed + 1 WHERE donor_id = ?",
-        donor.donor_id,
-      );
-
       const claimedMission = this.sql
         .exec<MissionRecord & SqlRow>(
           "SELECT * FROM missions WHERE mission_id = ?",
           chosen.mission_id,
         )
         .one();
+      if (
+        claimedMission.status !== "claimed" ||
+        claimedMission.claimed_by_donor_id !== donor.donor_id
+      ) {
+        return jsonRes({
+          claimed: false,
+          allowed: false,
+          reason: "mission_not_open",
+          model_check: modelCheck,
+          mission_id: chosen.mission_id,
+        });
+      }
+
+      this.sql.exec(
+        "UPDATE donors SET missions_claimed = missions_claimed + 1 WHERE donor_id = ?",
+        donor.donor_id,
+      );
 
       const lang = this.sql
         .exec<LanguageRecord & SqlRow>(
@@ -2347,6 +2429,28 @@ export class RosettaLedgerDO extends DurableObject<Env> {
         )
         .toArray()[0];
       if (!existing) return jsonRes({ error: "Mission not found" }, 404);
+      if (existing.status === "submitted" && !body.is_admin) {
+        return jsonRes(
+          {
+            ok: false,
+            error: "Submitted missions stay closed. A correction needs an explicit review decision.",
+            mission_id: body.mission_id,
+            status: existing.status,
+          },
+          409,
+        );
+      }
+      if (!body.is_admin && existing.status !== "claimed" && existing.status !== "open") {
+        return jsonRes(
+          {
+            ok: false,
+            error: `Mission status ${existing.status} cannot be released.`,
+            mission_id: body.mission_id,
+            status: existing.status,
+          },
+          409,
+        );
+      }
       if (
         !body.is_admin &&
         existing.claimed_by_donor_id &&
@@ -2408,6 +2512,26 @@ export class RosettaLedgerDO extends DurableObject<Env> {
           403,
         );
       }
+      if (await this.packBlocksPublic(iso3)) {
+        return jsonRes(
+          {
+            ok: false,
+            error: `Language ${iso3} has a sources inventory that is not OPEN, so public contributions are withheld.`,
+          },
+          403,
+        );
+      }
+      const draftIssue = draftSubmissionIssue(kind, iso3, body.data);
+      if (draftIssue) {
+        return jsonRes(
+          {
+            ok: false,
+            error: draftIssue,
+            message: "Draft submissions must include verse references and non-empty draft text.",
+          },
+          400,
+        );
+      }
 
       const policy = this.getModelPolicy();
       const modelCheck = classifyModel(body.model_id || "unspecified", policy);
@@ -2434,6 +2558,47 @@ export class RosettaLedgerDO extends DurableObject<Env> {
 
       if (donor.quality_tier === "paused") {
         return jsonRes({ ok: false, error: "Contributor account is paused." }, 403);
+      }
+
+      let missionLinked: (MissionRecord & SqlRow) | undefined;
+      if (body.mission_id) {
+        missionLinked = this.sql
+          .exec<MissionRecord & SqlRow>(
+            "SELECT * FROM missions WHERE mission_id = ?",
+            body.mission_id,
+          )
+          .toArray()[0];
+        if (!missionLinked) {
+          return jsonRes({ ok: false, error: "Mission not found" }, 404);
+        }
+        if (missionLinked.iso3 !== iso3) {
+          return jsonRes({ ok: false, error: "Mission does not belong to this language." }, 409);
+        }
+        if (missionLinked.status === "submitted" || missionLinked.completed_contribution_id) {
+          return jsonRes(
+            {
+              ok: false,
+              error: "This mission already has a submitted contribution.",
+              mission_id: body.mission_id,
+              completed_contribution_id: missionLinked.completed_contribution_id,
+            },
+            409,
+          );
+        }
+        if (
+          missionLinked.status !== "claimed" ||
+          missionLinked.claimed_by_donor_id !== donor.donor_id
+        ) {
+          return jsonRes(
+            {
+              ok: false,
+              error: "Submit the mission only while you hold its claim.",
+              mission_id: body.mission_id,
+              status: missionLinked.status,
+            },
+            409,
+          );
+        }
       }
 
       const contribId = makeId("ctb");
@@ -2520,26 +2685,17 @@ export class RosettaLedgerDO extends DurableObject<Env> {
         ts,
       );
 
-      let missionLinked: (MissionRecord & SqlRow) | undefined;
-      if (body.mission_id) {
-        missionLinked = this.sql
-          .exec<MissionRecord & SqlRow>(
-            "SELECT * FROM missions WHERE mission_id = ?",
-            body.mission_id,
-          )
-          .toArray()[0];
-        if (missionLinked) {
-          this.sql.exec(
-            `UPDATE missions
-             SET status = 'submitted',
-                 completed_contribution_id = ?,
-                 updated_at = ?
-             WHERE mission_id = ?`,
-            contribId,
-            ts,
-            body.mission_id,
-          );
-        }
+      if (body.mission_id && missionLinked) {
+        this.sql.exec(
+          `UPDATE missions
+           SET status = 'submitted',
+               completed_contribution_id = ?,
+               updated_at = ?
+           WHERE mission_id = ? AND status = 'claimed'`,
+          contribId,
+          ts,
+          body.mission_id,
+        );
       }
 
       this.sql.exec(
