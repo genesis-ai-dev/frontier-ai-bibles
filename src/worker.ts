@@ -11,6 +11,10 @@ import {
   isReferenceVaultKey,
   isValidRosettaBlobKey,
 } from "./rosetta-blob-guard";
+import {
+  packIso3FromBlobKey,
+  sourcesInventoryBlocksPublic,
+} from "./rosetta-mission-guards";
 import { RosettaLedgerDO } from "./rosetta-ledger-do";
 import { handleMcpRequest } from "./rosetta-mcp";
 import type { Env } from "./rosetta-types";
@@ -507,6 +511,27 @@ async function handleRosettaApi(
       return jsonResponse({ ok: true, key, bytes: body.byteLength }, 200, "no-store", ROSETTA_CORS);
     }
     if (request.method === "GET" || request.method === "HEAD") {
+      const packIso3 = packIso3FromBlobKey(key);
+      if (packIso3) {
+        const actor = await resolveActorIdentity(request, env);
+        const isTeam = isAdminAuthorized(request, env) || hasTeamWriteAccess(actor);
+        if (!isTeam) {
+          const summaryObj = await env.DATA_BUCKET.get(`rosetta/packs/${packIso3}/pack_summary.json`);
+          const summary = summaryObj ? await summaryObj.json() : null;
+          if (sourcesInventoryBlocksPublic(summary)) {
+            return jsonResponse(
+              {
+                error: "Pack sources inventory is not OPEN for public compute.",
+                iso3: packIso3,
+                key,
+              },
+              403,
+              "no-store",
+              ROSETTA_CORS,
+            );
+          }
+        }
+      }
       if (isReferenceVaultKey(key)) {
         const actor = await resolveActorIdentity(request, env);
         const isTeam = isAdminAuthorized(request, env) || hasTeamWriteAccess(actor);
@@ -569,9 +594,24 @@ async function handleRosettaApi(
       );
     }
     const listed = await env.DATA_BUCKET.list({ prefix: safePrefix, limit: 250 });
+    const blockedPacks = new Map<string, boolean>();
+    if (!isTeam) {
+      const packIds = new Set(
+        listed.objects
+          .map((o) => packIso3FromBlobKey(o.key))
+          .filter((iso3): iso3 is string => Boolean(iso3)),
+      );
+      for (const iso3 of packIds) {
+        const summaryObj = await env.DATA_BUCKET.get(`rosetta/packs/${iso3}/pack_summary.json`);
+        const summary = summaryObj ? await summaryObj.json() : null;
+        blockedPacks.set(iso3, sourcesInventoryBlocksPublic(summary));
+      }
+    }
     const filteredObjects = listed.objects.filter((o) => {
       if (isBlockedLeakageKey(o.key)) return false;
       if (!isTeam && isReferenceVaultKey(o.key)) return false;
+      const packIso3 = packIso3FromBlobKey(o.key);
+      if (!isTeam && packIso3 && blockedPacks.get(packIso3)) return false;
       return true;
     });
     return jsonResponse(

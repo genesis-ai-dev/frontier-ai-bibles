@@ -9,6 +9,7 @@ import {
   isReferenceVaultKey,
   isValidRosettaBlobKey,
 } from "./rosetta-blob-guard";
+import { sourcesInventoryBlocksPublic } from "./rosetta-mission-guards";
 import { classifyModel } from "./rosetta-model-policy";
 import type { ActorIdentity, Env } from "./rosetta-types";
 
@@ -943,6 +944,11 @@ async function executeTool(
       }
       const packObj = await env.DATA_BUCKET.get(`rosetta/packs/${iso3}/pack_summary.json`);
       const packSummary = packObj ? await packObj.json() : null;
+      if (sourcesInventoryBlocksPublic(packSummary)) {
+        throw new Error(
+          `Language ${iso3} has a sources inventory that is not OPEN, so the public compute pack is withheld.`,
+        );
+      }
       let chunk: unknown | null = null;
       if (typeof args.chunk_id === "string" && args.chunk_id.trim()) {
         const cleanChunk = args.chunk_id.trim().replace(/[^a-zA-Z0-9_-]/g, "");
